@@ -458,19 +458,26 @@ function jalankanIdle(menit){
   }, 20000);
 }
 ['click', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(function(n){ window.addEventListener(n, function(){ SESI.terakhir = Date.now(); }, { passive: true }); });
+function layarPulih(on){
+  var s = el('pulihLayar');
+  if (!s) { s = document.createElement('div'); s.id = 'pulihLayar'; s.style.cssText = 'text-align:center;padding:60px 16px;color:#6b5a75;font-size:15px'; s.textContent = 'Memulihkan sesi…'; el('login').parentNode.insertBefore(s, el('login')); }
+  s.style.display = on ? 'block' : 'none';
+  el('login').style.display = on ? 'none' : 'block';
+}
 function pulihSesi(){
   bacaToken(function(t){
     if (!t) return;
+    layarPulih(true);
     google.script.run.withSuccessHandler(function(o){
-      if (o && o.u && o.s) { SESI.token = t; el('id').value = o.u; el('tgl').value = o.s; masukPulih(o.menit); } else simpanToken('');
-    }).withFailureHandler(function(){ simpanToken(''); }).pulihSesi(t);
+      if (o && o.u && o.s) { SESI.token = t; el('id').value = o.u; el('tgl').value = o.s; masukPulih(o.menit); } else { simpanToken(''); layarPulih(false); }
+    }).withFailureHandler(function(){ simpanToken(''); layarPulih(false); }).pulihSesi(t);
   });
 }
 function masukPulih(menit){
-  var id = el('id').value.trim(), tgl = el('tgl').value, g = el('galat'), b = el('btn');
+  var id = el('id').value.trim(), tgl = el('tgl').value, b = el('btn');
   b.disabled = true; b.textContent = 'Memulihkan sesi...';
-  google.script.run.withSuccessHandler(function(r){ KRED = { u: id, s: tgl }; tampil(r); jalankanIdle(menit); })
-    .withFailureHandler(function(e){ simpanToken(''); el('id').value = ''; el('tgl').value = ''; b.disabled = false; b.textContent = 'Masuk'; })
+  google.script.run.withSuccessHandler(function(r){ KRED = { u: id, s: tgl }; layarPulih(false); el('login').style.display = 'none'; tampil(r); jalankanIdle(menit); })
+    .withFailureHandler(function(e){ simpanToken(''); el('id').value = ''; el('tgl').value = ''; b.disabled = false; b.textContent = 'Masuk'; layarPulih(false); })
     .masuk(id, tgl);
 }
 function keluar(pesan){
