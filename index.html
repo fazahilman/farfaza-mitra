@@ -534,7 +534,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-02-b';
+var VERSI_HALAMAN = '2026-12-02-c';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -897,7 +897,9 @@ function renderHarga(){
       return '<div class="pkp" data-c="' + ci + '" data-p="' + j + '"' + (j === 0 ? '' : ' style="display:none"') + '><div class="pkn"><b>' + esc(q.nama) + '</b><span class="bt">' + bintang(q.bintangMakkah || q.bintangMadinah) + '</span></div>' +
         ((q.hotelMadinah || q.hotelMakkah) ? '<div class="htl">' + htl('Madinah', q.hotelMadinah, q.hariMadinah, q.bintangMadinah) + htl('Makkah', q.hotelMakkah, q.hariMakkah, q.bintangMakkah) + '</div>' : '') + tiles(q) + '</div>';
     }).join('');
-    return '<div class="pkc"><div class="hd">' + (p.label ? '<span class="lb">' + esc(p.label) + '</span>' : '') + '<div class="jd">' + esc(p.judul) + '</div></div>' +
+    var ki = (DATA.kuotaInfo || {})[p.iso], kuotaBar = '';
+    if (ki) { var sk = ki.kuota - ki.terisi; kuotaBar = '<div class="kecil" style="padding:6px 12px;background:#F4ECF8;border-bottom:1px solid var(--garis);display:flex;justify-content:space-between;gap:8px"><span>Kuota <b>' + ki.kuota + '</b> kursi</span><span>Sisa <b style="color:' + (sk <= 0 ? '#B3261E' : sk <= 3 ? '#B26A00' : '#1B7F3B') + '">' + (sk <= 0 ? 'Penuh' : sk + ' kursi') + '</b></span></div>'; }
+    return '<div class="pkc"><div class="hd">' + (p.label ? '<span class="lb">' + esc(p.label) + '</span>' : '') + '<div class="jd">' + esc(p.judul) + '</div></div>' + kuotaBar +
       '<div class="tg"><div><small>Berangkat</small>' + (p.iso ? esc(tglPendek(p.iso)) : 'Menyusul') + '</div><div><small>Maskapai</small>' + esc(p.maskapai || '-') + '</div><div><small>Durasi</small>' + esc(p.durasi || '-') + '</div></div>' +
       '<div class="bd">' + chips + pk + (p.bonus ? '<div class="bonus">🎁 ' + esc(p.bonus) + '</div>' : '') + dt('Sudah termasuk', ya) + dt('Belum termasuk', tdk) +
       (p.itinerary ? '<div><a class="itin" href="' + esc(p.itinerary) + '" target="_blank" rel="noopener">Lihat itinerary</a></div>' : '') + '</div></div>';
