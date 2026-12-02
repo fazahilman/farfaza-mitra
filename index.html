@@ -534,7 +534,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-02-e';
+var VERSI_HALAMAN = '2026-12-02-g';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -741,16 +741,19 @@ function ubahKuota(t, d){
   var inp = el('kq_' + t); if (inp) inp.value = n;
   clearTimeout(KQ_TIMER[t]); KQ_TIMER[t] = setTimeout(function(){ simpanKuotaServer(t, n, 'kqm_' + t); }, 500);
 }
-// Ubah SISA langsung: -1 = satu kursi terjual (belum masuk database), +1 = satu kursi kembali
-function ubahSisa(t, d){
-  var k = (DATA.kuota || {})[t]; if (k === undefined) { var m0 = el('kqm_' + t); if (m0) m0.textContent = 'Atur total kuota dulu.'; return; }
-  DATA.kuotaManual = DATA.kuotaManual || {};
-  var man = (DATA.kuotaManual[t] || 0), sisa = k - man;
-  if (d < 0) { if (sisa <= 0) return; man += 1; }
-  else { if (man > 0) man -= 1; else k += 1; }
-  DATA.kuotaManual[t] = man; DATA.kuota[t] = k;
-  clearTimeout(KQ_TIMER[t]); KQ_TIMER[t] = setTimeout(function(){ simpanKuotaServer(t, k, 'kqm_' + t, man); }, 500);
-  var d2 = (DATA.kuota[t] - man), sp = el('kqs_' + t); if (sp) sp.textContent = d2 <= 0 ? 'Penuh' : d2;
+function ubahTerjual(t, d){
+  var k = (DATA.kuota || {})[t]; if (k === undefined) { var m0 = el('kqm_' + t); if (m0) m0.textContent = 'Isi kuota jual dulu.'; return; }
+  var man = Math.max(0, Math.min(k, ((DATA.kuotaManual || {})[t] || 0) + d));
+  setTerjual(t, man);
+}
+function setTerjual(t, v){
+  var k = (DATA.kuota || {})[t], m = el('kqm_' + t);
+  if (k === undefined) { if (m) m.textContent = 'Isi kuota jual dulu.'; return; }
+  var n = Math.round(Number(v));
+  if (!isFinite(n) || n < 0 || n > k) { if (m) { m.textContent = 'Terjual harus 0 sampai ' + k + '.'; m.style.color = '#ffb4b4'; } return; }
+  DATA.kuotaManual = DATA.kuotaManual || {}; DATA.kuotaManual[t] = n;
+  clearTimeout(KQ_TIMER[t]); KQ_TIMER[t] = setTimeout(function(){ simpanKuotaServer(t, k, 'kqm_' + t, n); }, 500);
+  var s = el('kqs_' + t); if (s) s.textContent = n; var ti = el('kt_' + t); if (ti) ti.value = n;
 }
 function setKuota(t, v){
   var n = Math.round(Number(v)); if (!isFinite(n) || n < 0 || n > 999) { var m = el('kqm_' + t); if (m) { m.textContent = 'Isi angka 0-999.'; m.style.color = '#B3261E'; } return; }
@@ -765,12 +768,12 @@ function tambahKuotaTanggal(){
 var KB_PKT = {}, KB_ATUR = {};
 function kartuAdminKb(t, j, p, list, when){
   var r = DATA, kq = (r.kuota || {})[t], ada = kq !== undefined, man = (r.kuotaManual || {})[t] || 0, sisa = ada ? kq - man : 0;
-  var q = '<div class="kb-q"><span>Sisa kuota</span>' + (ada ? '<b id="kqs_' + t + '"' + (sisa <= 0 ? ' class="hbs"' : '') + '>' + (sisa <= 0 ? 'Penuh' : sisa) + '</b><span>dari ' + kq + '</span>' : '<b>-</b><span>belum diatur</span>') +
-    '<button type="button" onclick="ubahSisa(\'' + t + '\', -1)" aria-label="Kurangi sisa (kursi terjual)">−</button><button type="button" onclick="ubahSisa(\'' + t + '\', 1)" aria-label="Tambah sisa">+</button>' +
-    '<button type="button" class="atur" onclick="aturKuotaKb(\'' + t + '\')">Atur total</button>' +
-    (KB_ATUR[t] ? '<input id="kq_' + t + '" type="number" min="0" max="999" value="' + (ada ? kq : '') + '" placeholder="total" onchange="setKuota(\'' + t + '\', this.value)">' : '') +
-    '<span id="kqm_' + t + '" class="kecil" style="color:#F0CF86"></span>' +
-    (ada ? '<div style="flex-basis:100%;font-size:11px;color:#d9c8e0">Terjual (diatur manual): ' + man + ' · Di manifest/database: ' + list.length + ' (belum mengurangi sisa)</div>' : '') + '</div>';
+  var q = '<div class="kb-q"><span>Kuota paket ini</span>' + (ada ? '<b id="kqs_' + t + '">' + man + '</b><span>per <b>' + kq + '</b></span><span style="margin-left:auto;font-weight:600;color:' + (sisa <= 0 ? '#ffb4b4' : '#F0CF86') + '">' + (sisa <= 0 ? 'Penuh' : 'Sisa ' + sisa) + '</span>' : '<b>-</b><span>kuota jual belum diatur</span>') +
+    '<div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">' +
+    '<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#fff;margin:0;width:auto">Kuota jual <input id="kq_' + t + '" type="number" min="0" max="999" value="' + (ada ? kq : '') + '" placeholder="isi" onchange="setKuota(\'' + t + '\', this.value)"></label>' +
+    '<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#fff;margin:0;width:auto">Kuota terjual <button type="button" onclick="ubahTerjual(\'' + t + '\', -1)" aria-label="Kurangi terjual">−</button><input id="kt_' + t + '" type="number" min="0" max="999" value="' + man + '" onchange="setTerjual(\'' + t + '\', this.value)"><button type="button" onclick="ubahTerjual(\'' + t + '\', 1)" aria-label="Tambah terjual">+</button></label>' +
+    '<span id="kqm_' + t + '" class="kecil" style="color:#F0CF86"></span></div>' +
+    '<div style="flex-basis:100%;font-size:11px;color:#d9c8e0">Di manifest/database: ' + list.length + ' orang (belum mengurangi sisa)</div></div>';
   var kode = (j && j.program) || (p && p.program) || '', judul = (p && (p.label || p.judul)) || (j && j.program) || '';
   var d = hari(r.hariIni, t);
   var head = '<div class="kb-h"><div class="kb-top"><span class="kb-pil">' + esc(kode || 'Jadwal') + '</span>' + (judul && judul !== kode ? '<span class="kb-pil">' + esc(judul) + '</span>' : '') + '</div>' +
@@ -850,7 +853,7 @@ function rKeberangkatan(isi){
       (j ? '<div class="baris2" style="margin-top:6px"><span>Tour leader</span><b>' + esc(j.tl || '-') + '</b></div><div class="baris2"><span>Mutawif</span><b>' + esc(j.mutawif || '-') + '</b></div>' + (j.catatan ? '<div class="kecil" style="margin-top:6px">' + esc(j.catatan) + '</div>' : '') : '') +
       (list.length ? '<div class="baris2"><span>' + (r.tipe === 'admin' ? 'Jumlah jamaah' : 'Jamaah Anda') + '</span><b>' + list.length + ' orang</b></div><details><summary>Lihat manifest</summary>' + manifest(list, t) + '</details>' : '<div class="kecil" style="margin-top:6px">Tidak ada jamaah tercatat di tanggal ini.</div>') + '</div>';
   }
-  var h = '<h2>Keberangkatan mendatang</h2>' + (r.tipe === 'admin' ? '<div class="kotak" style="margin:0 0 12px"><b style="font-size:14px">Tambah tanggal keberangkatan</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><input id="kqt" type="date" min="' + r.hariIni + '"><input id="kqn" type="number" min="0" max="999" placeholder="Kuota jual" style="width:110px"><button type="button" class="utama" onclick="tambahKuotaTanggal()">Tambah</button><span id="kqtm" class="kecil"></span></div><div class="kecil" style="margin-top:6px">Kuota jual adalah jumlah kursi yang boleh dijual per tanggal. Terisi dihitung dari jamaah terdaftar di tanggal itu (tidak termasuk Batal).</div></div>' : '') + (akan.length ? '<div class="brgrid">' + akan.map(kartu).join('') + '</div>' : '<div class="kotak kecil">Belum ada jadwal keberangkatan mendatang.</div>');
+  var h = '<h2>Keberangkatan mendatang</h2>' + (r.tipe === 'admin' ? '<div class="kotak" style="margin:0 0 12px"><b style="font-size:14px">Tambah tanggal keberangkatan</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><input id="kqt" type="date" min="' + r.hariIni + '"><input id="kqn" type="number" min="0" max="999" placeholder="Kuota jual" style="width:110px"><button type="button" class="utama" onclick="tambahKuotaTanggal()">Tambah</button><span id="kqtm" class="kecil"></span></div><div class="kecil" style="margin-top:6px">Kuota jual adalah total kursi yang dijual per tanggal. Kuota terjual diisi manual oleh admin; jamaah di database belum mengurangi sisa.</div></div>' : '') + (akan.length ? '<div class="brgrid">' + akan.map(kartu).join('') + '</div>' : '<div class="kotak kecil">Belum ada jadwal keberangkatan mendatang.</div>');
   h += '<h2>Keberangkatan terakhir</h2>' + (lalu.length ? '<div class="brgrid" id="brLalu">' + lalu.slice(0, 8).map(kartu).join('') + '</div>' + (lalu.length > 8 ? '<div style="text-align:center;margin:12px 0"><button id="brSemua" type="button">Tampilkan semua (' + lalu.length + ' keberangkatan)</button></div>' : '') : '<div class="kotak kecil">Belum ada riwayat keberangkatan.</div>');
   h += '<div class="catatan">Tour leader adalah mitra yang jamaahnya berangkat pada tanggal tersebut. Jadwal, tour leader, dan mutawif diisi admin Farfaza dan dapat berubah; konfirmasi final lewat WhatsApp resmi 0812-1371-1159.</div>';
   isi.innerHTML = h;
@@ -910,7 +913,7 @@ function renderHarga(){
         ((q.hotelMadinah || q.hotelMakkah) ? '<div class="htl">' + htl('Madinah', q.hotelMadinah, q.hariMadinah, q.bintangMadinah) + htl('Makkah', q.hotelMakkah, q.hariMakkah, q.bintangMakkah) + '</div>' : '') + tiles(q) + '</div>';
     }).join('');
     var ki = (DATA.kuotaInfo || {})[p.iso], kuotaBar = '';
-    if (ki) { var sk = ki.kuota - ki.terisi; kuotaBar = '<div class="kecil" style="padding:6px 12px;background:#F4ECF8;border-bottom:1px solid var(--garis);display:flex;justify-content:space-between;gap:8px"><span>Kuota <b>' + ki.kuota + '</b> kursi</span><span>Sisa <b style="color:' + (sk <= 0 ? '#B3261E' : sk <= 3 ? '#B26A00' : '#1B7F3B') + '">' + (sk <= 0 ? 'Penuh' : sk + ' kursi') + '</b></span></div>'; }
+    if (ki) { var sk = ki.kuota - ki.terisi; kuotaBar = '<div class="kecil" style="padding:6px 12px;background:#F4ECF8;border-bottom:1px solid var(--garis);display:flex;justify-content:space-between;gap:8px"><span>Kuota paket ini <b>' + ki.terisi + '</b> per <b>' + ki.kuota + '</b></span><span>Sisa <b style="color:' + (sk <= 0 ? '#B3261E' : sk <= 3 ? '#B26A00' : '#1B7F3B') + '">' + (sk <= 0 ? 'Penuh' : sk + ' kursi') + '</b></span></div>'; }
     return '<div class="pkc"><div class="hd">' + (p.label ? '<span class="lb">' + esc(p.label) + '</span>' : '') + '<div class="jd">' + esc(p.judul) + '</div></div>' + kuotaBar +
       '<div class="tg"><div><small>Berangkat</small>' + (p.iso ? esc(tglPendek(p.iso)) : 'Menyusul') + '</div><div><small>Maskapai</small>' + esc(p.maskapai || '-') + '</div><div><small>Durasi</small>' + esc(p.durasi || '-') + '</div></div>' +
       '<div class="bd">' + chips + pk + (p.bonus ? '<div class="bonus">🎁 ' + esc(p.bonus) + '</div>' : '') + dt('Sudah termasuk', ya) + dt('Belum termasuk', tdk) +
