@@ -290,7 +290,7 @@
   .edimg img{width:100%;display:block;border-radius:6px;border:1px solid var(--garis)}
   .edbox{position:absolute;border:2px dashed #E7C65A;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:move;touch-action:none;line-height:1.15}
   .edbox b,.edbox small{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none}
-  .edh{position:absolute;right:0;bottom:0;width:20px;height:20px;background:#E7C65A;cursor:nwse-resize;border-top-left-radius:6px;touch-action:none}
+  .edh{position:absolute;right:0;bottom:0;width:28px;height:28px;background:#E7C65A;cursor:nwse-resize;border-top-left-radius:6px;touch-action:none}
   .stpcv{max-width:100%;border:1px solid var(--garis);border-radius:8px;display:block;background:#F1E6F2}
   .stpwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(240px,1fr);gap:16px;align-items:start}
   @media(max-width:760px){.stpwrap{grid-template-columns:1fr}}
@@ -866,15 +866,17 @@ function simpanStempelProfil(){
 function tutupStempel(){ STP = null; var h = el('stp'); if (h) h.innerHTML = ''; }
 // ----- Editor area nama (admin): seret kotak, tarik pojok kanan bawah untuk mengubah ukuran
 function pasangEditor(hostId, src, area){
-  var a = area || { x: 0.05, y: 0.9, w: 0.9, h: 0.07, warna: 'putih', rata: 'tengah', latar: '' };
+  var a = area || { x: 0.2, y: 0.9, w: 0.6, h: 0.06, warna: 'putih', rata: 'tengah', latar: '' };
   ED = { area: JSON.parse(JSON.stringify(a)) };
   var host = el(hostId);
+  function geser(k, label, mn, mx){ return '<div><label for="eg_' + k + '">' + label + ' <span id="egv_' + k + '" class="kecil"></span></label><input id="eg_' + k + '" type="range" min="' + mn + '" max="' + mx + '" step="0.5" value="' + Math.round(a[k] * 200) / 2 + '" oninput="geserEditor(\'' + k + '\', this.value)"></div>'; }
   function opsi(nama, dict, nilai){ return '<select id="ed_' + nama + '" onchange="ubahEditor()">' + dict.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === nilai ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
   host.innerHTML = '<p class="kecil" style="margin:6px 0 0">Tandai tempat nama dan nomor WhatsApp mitra akan muncul. Seret kotak kuning untuk memindahkan, tarik pojok kanan bawah untuk mengubah ukuran.</p>' +
     '<div class="edimg" id="edimg"><img id="edpic" src="' + esc(src) + '" alt="Pratinjau brosur" draggable="false"><div class="edbox" id="edbox"><b id="edn">NAMA MITRA</b><small id="edw">WA 0812-3456-7890</small><i class="edh" id="edh"></i></div></div>' +
     '<div class="grid-form"><div><label for="ed_warna">Warna tulisan</label>' + opsi('warna', [['putih', 'Putih'], ['gelap', 'Gelap'], ['emas', 'Emas'], ['ungu', 'Ungu']], a.warna) + '</div>' +
     '<div><label for="ed_rata">Posisi teks</label>' + opsi('rata', [['tengah', 'Tengah'], ['kiri', 'Rata kiri']], a.rata) + '</div>' +
-    '<div><label for="ed_latar">Latar kotak</label>' + opsi('latar', [['', 'Tanpa latar (area sudah kosong)'], ['ungu', 'Ungu'], ['putih', 'Putih'], ['gelap', 'Gelap']], a.latar) + '</div></div>';
+    '<div><label for="ed_latar">Latar kotak</label>' + opsi('latar', [['', 'Tanpa latar (area sudah kosong)'], ['ungu', 'Ungu'], ['putih', 'Putih'], ['gelap', 'Gelap']], a.latar) + '</div></div>' +
+    '<div class="grid-form" style="margin-top:8px">' + geser('w', 'Lebar kotak', 8, 100) + geser('h', 'Tinggi kotak', 2.5, 30) + geser('x', 'Geser kiri-kanan', 0, 100) + geser('y', 'Geser atas-bawah', 0, 100) + '</div>';
   var box = el('edbox'), wrap = el('edimg'), mode = '', sx = 0, sy = 0, s0 = null;
   box.addEventListener('pointerdown', function(e){ mode = e.target.id === 'edh' ? 'size' : 'move'; sx = e.clientX; sy = e.clientY; s0 = JSON.parse(JSON.stringify(ED.area)); box.setPointerCapture(e.pointerId); e.preventDefault(); });
   box.addEventListener('pointermove', function(e){
@@ -886,12 +888,21 @@ function pasangEditor(hostId, src, area){
   var selesai = function(){ mode = ''; }; box.addEventListener('pointerup', selesai); box.addEventListener('pointercancel', selesai);
   var pic = el('edpic'); pic.addEventListener('load', gambarEditor); gambarEditor();
 }
+function geserEditor(k, v){
+  var A = ED.area, n = Math.max(0, Number(v) / 100);
+  if (k === 'w') { A.w = Math.min(n, 1 - A.x); if (A.w < 0.08) A.w = 0.08; }
+  else if (k === 'h') { A.h = Math.min(n, 1 - A.y); if (A.h < 0.025) A.h = 0.025; }
+  else if (k === 'x') { A.x = Math.min(n, 1 - A.w); }
+  else if (k === 'y') { A.y = Math.min(n, 1 - A.h); }
+  gambarEditor();
+}
 function ubahEditor(){ ED.area.warna = el('ed_warna').value; ED.area.rata = el('ed_rata').value; ED.area.latar = el('ed_latar').value; gambarEditor(); }
 function gambarEditor(){
   var A = ED && ED.area, box = el('edbox'), wrap = el('edimg'); if (!A || !box) return;
   box.style.left = A.x * 100 + '%'; box.style.top = A.y * 100 + '%'; box.style.width = A.w * 100 + '%'; box.style.height = A.h * 100 + '%';
   box.style.background = A.latar ? WARNA_LATAR[A.latar] : 'rgba(231,198,90,.18)'; box.style.color = WARNA_TXT[A.warna] || '#fff'; box.style.textAlign = A.rata === 'kiri' ? 'left' : 'center';
   box.style.padding = '0 ' + Math.round(wrap.clientWidth * A.w * 0.03) + 'px';
+  ['w', 'h', 'x', 'y'].forEach(function(k){ var g = el('eg_' + k), t = el('egv_' + k); if (g) g.value = Math.round(A[k] * 200) / 2; if (t) t.textContent = Math.round(A[k] * 100) + '%'; });
   var hpx = wrap.clientWidth * (el('edpic').naturalHeight / Math.max(1, el('edpic').naturalWidth)) * A.h;
   el('edn').style.fontSize = Math.max(8, hpx * 0.42) + 'px'; el('edw').style.fontSize = Math.max(7, hpx * 0.3) + 'px';
 }
