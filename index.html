@@ -28,6 +28,7 @@
   }};
 })();
 </script>
+<base target="_top">
 <meta charset="utf-8">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=DM+Sans:wght@400;500&display=swap');
@@ -197,6 +198,8 @@
   .tabelwrap{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--garis)}
   table{border-collapse:collapse;width:100%;font-size:13px;min-width:860px}
   th,td{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:left;white-space:nowrap}
+  table.tbhemat{width:auto;min-width:0}
+  table.tbhemat th,table.tbhemat td{padding:9px 14px}
   th{background:#FBF5FA;color:var(--u2);position:sticky;top:0}
   .st-Berangkat{color:#1B6B33}.st-Batal{color:#A0162B}.st-Terdaftar,.st-Lunas{color:#8A5A00}
   .catatan{margin-top:14px;font-size:12px;color:var(--abu);line-height:1.5}
@@ -287,6 +290,12 @@
   .chip.on{background:var(--u2);color:#fff}
   .hgblok{border:1px dashed var(--garis);border-radius:10px;padding:8px 10px;margin-top:8px;background:#FDFAFD}
 
+  .pb{border:1px solid var(--garis);border-radius:14px;background:#fff;overflow:hidden;margin:0 0 10px}
+  .pb img{display:block;width:100%;max-height:420px;object-fit:cover;background:#eee}
+  .pb .isi{padding:12px 14px}.pb h4{margin:6px 0 4px;font-size:16px}.pb p{margin:0 0 8px;white-space:pre-wrap;line-height:1.5;font-size:14px}
+  .pbl{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;background:#6b7280}
+  .pbl.Closing{background:#0f766e}.pbl.Program{background:#7c3aed}.pbl.Info{background:#2563eb}.pbl.Penting{background:#dc2626}
+  .pb .a{display:inline-block;margin-top:2px;padding:8px 14px;border-radius:10px;background:#4a1160;color:#fff;text-decoration:none;font-weight:600;font-size:13px}
   .kb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--garis);box-shadow:0 2px 10px rgba(74,17,96,.08)}
   .kb-h{background:linear-gradient(150deg,#5A1773 0%,#43105A 50%,#2A0B3D 100%);color:#fff;padding:14px 14px 12px}
   .kb-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
@@ -527,14 +536,14 @@ function musim(ymd){
 }
 
 // ===== kerangka & menu =====
-var DAFTAR_MENU = { ringkasan: 'Ringkasan', mitra: 'Mitra', beranda: 'Beranda', kemitraan: 'Kemitraan', keberangkatan: 'Keberangkatan', jamaah: 'Jamaah', harga: 'Harga', brosur: 'Brosur', pembekalan: 'Pembekalan', profil: 'Profil' };
+var DAFTAR_MENU = { ringkasan: 'Ringkasan', mitra: 'Mitra', beranda: 'Beranda', kemitraan: 'Kemitraan', keberangkatan: 'Keberangkatan', jamaah: 'Jamaah', harga: 'Harga', brosur: 'Brosur', pembekalan: 'Pembekalan', pemberitahuan: 'Pemberitahuan', profil: 'Profil' };
 function menuTersedia(){
-  if (DATA.tipe === 'admin') return ['ringkasan', 'mitra', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
+  if (DATA.tipe === 'admin') return ['ringkasan', 'mitra', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
   if (DATA.tipe === 'pusat') return ['beranda', 'keberangkatan', 'jamaah', 'profil'];
   if (DATA.beku) return ['beranda', 'kemitraan'];
-  return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
+  return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-02-g';
+var VERSI_HALAMAN = '2026-12-02-h';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -556,7 +565,7 @@ function buka(nama){
   MENU = nama; hapusGrafik();
   el('menu').innerHTML = ada.map(function(k){ return '<button class="' + (k === nama ? 'on' : '') + '" onclick="buka(\'' + k + '\')">' + DAFTAR_MENU[k] + '</button>'; }).join('');
   var isi = el('isi');
-  ({ ringkasan: rRingkasan, mitra: rMitra, beranda: rBeranda, kemitraan: rKemitraan, keberangkatan: rKeberangkatan, jamaah: rJamaah, harga: DATA.tipe === 'admin' ? rHargaAdmin : rHarga, brosur: DATA.tipe === 'admin' ? rBrosurAdmin : rBrosur, pembekalan: DATA.tipe === 'admin' ? rPembekalanAdmin : rPembekalan, profil: rProfil })[nama](isi);
+  ({ ringkasan: rRingkasan, mitra: rMitra, beranda: rBeranda, kemitraan: rKemitraan, keberangkatan: rKeberangkatan, jamaah: rJamaah, harga: DATA.tipe === 'admin' ? rHargaAdmin : rHarga, brosur: DATA.tipe === 'admin' ? rBrosurAdmin : rBrosur, pembekalan: DATA.tipe === 'admin' ? rPembekalanAdmin : rPembekalan, pemberitahuan: DATA.tipe === 'admin' ? rInfoAdmin : rInfo, profil: rProfil })[nama](isi);
 }
 
 // ===== turunan data =====
@@ -594,6 +603,7 @@ function blokTopJamaah(){
 }
 function rBeranda(isi){
   var r = DATA, m = r.mitra, html = '';
+  if (r.tipe === 'mitra' && !r.beku) html += blokInfo(2);
   if (r.tipe === 'mitra') {
     html += '<h2>Kartu saya</h2><div class="kartuwrap">' +
       '<div class="kk"><div id="kMitra"></div><div class="btn"><button id="bBalik" onclick="balik()">Lihat sisi belakang</button><button onclick="unduh(\'kMitra\',\'kartu-mitra-' + esc(m.kode) + '.png\')">Unduh kartu mitra</button></div></div>' +
@@ -1318,7 +1328,7 @@ function rMitra(isi){
   var R = ringkasMitra(), per = R.per;
   var list = Object.keys(per).map(function(k){ return per[k]; }).sort(function(a, b){ return b.total - a.total; });
   var h = '<h2>Semua mitra</h2><div class="cari"><input id="cm" placeholder="Cari kode, nama, wilayah..." oninput="isiMitra()"><span class="kecil" id="jm"></span></div>' +
-    '<div class="tabelwrap"><table style="min-width:980px"><thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Wilayah</th><th>Status</th><th>Berlaku sampai</th><th>Jamaah</th><th>Umroh musim ' + esc(R.terbaru || '-') + '</th><th>Akan berangkat</th><th>Berangkat terakhir</th><th>Pembekalan</th><th>Kata sandi</th></tr></thead><tbody id="tm"></tbody></table></div>' +
+    '<div class="tabelwrap"><table class="tbhemat" style="min-width:0"><thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Wilayah</th><th>Status</th><th>Berlaku sampai</th><th>Jamaah</th><th>Umroh musim ' + esc(R.terbaru || '-') + '</th><th>Akan berangkat</th><th>Berangkat terakhir</th><th>Pembekalan</th><th>Kata sandi</th></tr></thead><tbody id="tm"></tbody></table></div>' +
     '<div class="catatan">Pembekalan = jumlah materi yang dicatat mitra bulan ini dibanding target jenisnya. Kolom Kata sandi hanya menampilkan status (isi sandi tidak ditampilkan). Jamaah dipetakan ke mitra dari kolom Agen Asal di Master Jamaah (cocok dengan kode atau nama mitra).</div>';
   isi.innerHTML = h; window.__LM = list; isiMitra();
 }
@@ -1506,6 +1516,69 @@ function isiMateriAwal(){
   var b = el('mtAwal'); b.disabled = true; b.textContent = 'Mengisi...';
   google.script.run.withSuccessHandler(function(m){ DATA.materi = m; DATA.cfg.jmlMateri = m.length; rPembekalanAdmin(el('isi')); pesanSel('mtMsg', 'ok', '12 materi awal terisi. Sekarang tempel link video di tiap materi (klik Edit).'); })
     .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Isi 12 materi awal'; pesanSel('mtMsg', 'galat', galatPesan(e)); }).adminMateriAwal(KRED.u, KRED.s);
+}
+// ===== PEMBERITAHUAN =====
+var FORM_INFO = null, GBR_INFO = null;
+function kartuInfo(x, adm, i){
+  return '<div class="pb">' + (x.gambar ? '<img src="' + esc(x.gambar) + '" alt="' + esc(x.judul) + '" loading="lazy">' : '') +
+    '<div class="isi"><span class="pbl ' + esc(x.kategori) + '">' + esc(x.kategori) + '</span>' +
+    (adm ? ' <span class="kecil">Untuk ' + esc(x.untuk) + ' · ' + (x.mulai ? tglPendek(x.mulai) : 'langsung') + ' s.d. ' + (x.berakhir ? tglPendek(x.berakhir) : 'tanpa batas') + ' · ' + (x.aktif ? (x.berakhir && x.berakhir < DATA.hariIni ? 'Sudah berakhir' : 'Tayang') : 'Disembunyikan') + '</span>' : (x.mulai ? ' <span class="kecil">' + esc(tglPendek(x.mulai)) + '</span>' : '')) +
+    '<h4>' + esc(x.judul) + '</h4>' + (x.isi ? '<p>' + esc(x.isi) + '</p>' : '') +
+    (x.link ? '<a class="a" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.teksLink || 'Buka') + '</a>' : '') +
+    (adm ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="editInfo(' + i + ')">Edit</button><button onclick="toggleInfo(' + i + ')">' + (x.aktif ? 'Sembunyikan' : 'Tampilkan') + '</button></div>' : '') + '</div></div>';
+}
+function blokInfo(n){
+  var l = DATA.info || []; if (!l.length) return '';
+  return '<h2>Pemberitahuan</h2>' + l.slice(0, n).map(function(x){ return kartuInfo(x, false); }).join('') +
+    (l.length > n ? '<p style="margin:0 0 14px"><button onclick="buka(\'pemberitahuan\')">Lihat semua (' + l.length + ')</button></p>' : '');
+}
+function rInfo(isi){
+  var l = DATA.info || [];
+  isi.innerHTML = '<h2>Pemberitahuan</h2>' + (l.length ? l.map(function(x){ return kartuInfo(x, false); }).join('') : '<div class="kotak kecil">Belum ada pemberitahuan saat ini.</div>');
+}
+function rInfoAdmin(isi){
+  var l = DATA.info || [], f = FORM_INFO;
+  function opt(arr, v){ return arr.map(function(t){ return '<option' + (v === t ? ' selected' : '') + '>' + t + '</option>'; }).join(''); }
+  isi.innerHTML = '<h2>Pemberitahuan</h2><p class="kecil" style="margin:0 0 8px">Tulis pesan dan/atau unggah poster. Mitra melihatnya di Beranda dan menu Pemberitahuan sampai tanggal berakhir.</p>' +
+    '<div id="pbMsg" class="kecil" style="margin:4px 0"></div>' +
+    '<h3 style="font-size:15px;margin:8px 0 6px">' + (f ? 'Edit pemberitahuan' : 'Buat pemberitahuan') + '</h3><div class="kotak"><div class="grid-form">' +
+    '<div><label for="pb_kat">Label</label><select id="pb_kat">' + opt(['Closing', 'Program', 'Info', 'Penting'], f && f.kategori) + '</select></div>' +
+    '<div><label for="pb_untuk">Untuk</label><select id="pb_untuk">' + opt(['Semua', 'Resmi', 'Referensi'], f && f.untuk) + '</select></div>' +
+    '<div><label for="pb_mulai">Mulai tayang (opsional)</label><input type="date" id="pb_mulai" value="' + esc(f && f.mulai || '') + '"></div>' +
+    '<div><label for="pb_akhir">Tanggal berakhir (opsional)</label><input type="date" id="pb_akhir" value="' + esc(f && f.berakhir || '') + '"></div></div>' +
+    '<label for="pb_judul">Judul</label><input id="pb_judul" value="' + esc(f && f.judul || '') + '" placeholder="mis. Closing bulan ini dapat bonus">' +
+    '<label for="pb_isi">Isi pesan</label><textarea id="pb_isi" rows="5" placeholder="Tulis detail program / hadiah / syarat">' + esc(f && f.isi || '') + '</textarea>' +
+    '<div class="grid-form"><div><label for="pb_link">Link tombol (opsional)</label><input id="pb_link" value="' + esc(f && f.link || '') + '" placeholder="https://..."></div>' +
+    '<div><label for="pb_tl">Tulisan tombol</label><input id="pb_tl" value="' + esc(f && f.teksLink || '') + '" placeholder="mis. Lihat detail" maxlength="40"></div></div>' +
+    '<label for="pb_gbr">Gambar / poster (opsional, PNG/JPG/WEBP maks ~6 MB)</label><input type="file" id="pb_gbr" accept="image/png,image/jpeg,image/webp" onchange="pilihGbrInfo()">' +
+    '<div id="pb_prev" style="margin-top:8px">' + (f && f.gambar ? '<img src="' + esc(f.gambar) + '" style="max-width:240px;border-radius:10px"><div><label style="display:inline"><input type="checkbox" id="pb_hapus"> Hapus gambar ini</label></div>' : '') + '</div>' +
+    '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="utama" id="pbSimpan" onclick="simpanInfo()">' + (f ? 'Simpan perubahan' : 'Terbitkan') + '</button>' + (f ? '<button onclick="FORM_INFO=null;rInfoAdmin(el(\'isi\'))">Batal</button>' : '') + '<span id="pbForm" class="kecil"></span></div></div>' +
+    '<h3 style="font-size:15px;margin:18px 0 8px">Semua pemberitahuan (' + l.length + ')</h3>' +
+    (l.length ? l.map(function(x, i){ return kartuInfo(x, true, i); }).join('') : '<div class="kotak kecil">Belum ada.</div>');
+}
+function pilihGbrInfo(){
+  var f = el('pb_gbr').files[0], h = el('pb_prev'); GBR_INFO = null; if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { h.innerHTML = '<span class="galat">Pakai PNG, JPG, atau WEBP.</span>'; el('pb_gbr').value = ''; return; }
+  if (f.size > 6.5 * 1024 * 1024) { h.innerHTML = '<span class="galat">Gambar terlalu besar (maks ~6,5 MB).</span>'; el('pb_gbr').value = ''; return; }
+  var rd = new FileReader(); rd.onload = function(){ GBR_INFO = { mime: f.type, data: String(rd.result).split(',')[1] || '' }; h.innerHTML = '<img src="' + String(rd.result) + '" style="max-width:240px;border-radius:10px">'; }; rd.readAsDataURL(f);
+}
+function kirimInfo(o, ok, gagal){
+  google.script.run.withSuccessHandler(function(l){ DATA.info = l; ok(); }).withFailureHandler(function(e){ gagal(galatPesan(e)); }).adminSimpanInfo(KRED.u, KRED.s, o);
+}
+function simpanInfo(){
+  var v = function(k){ return el('pb_' + k).value; }, b = el('pbSimpan'), f = FORM_INFO;
+  var o = { id: f ? f.id : '', kategori: v('kat'), untuk: v('untuk'), mulai: v('mulai'), berakhir: v('akhir'), judul: v('judul'), isi: v('isi'), link: v('link'), teksLink: v('tl'), aktif: f ? f.aktif : true,
+    adaGambar: !!(f && f.adaGambar), hapusGambar: !!(el('pb_hapus') && el('pb_hapus').checked) };
+  if (GBR_INFO) { o.gambarBase64 = GBR_INFO.data; o.gambarMime = GBR_INFO.mime; }
+  b.disabled = true; b.textContent = 'Menyimpan...';
+  kirimInfo(o, function(){ FORM_INFO = null; GBR_INFO = null; rInfoAdmin(el('isi')); pesanSel('pbMsg', 'ok', 'Tersimpan. Mitra langsung melihatnya.'); window.scrollTo(0, 0); },
+    function(t){ b.disabled = false; b.textContent = f ? 'Simpan perubahan' : 'Terbitkan'; pesanSel('pbForm', 'galat', t); });
+}
+function editInfo(i){ FORM_INFO = JSON.parse(JSON.stringify(DATA.info[i])); GBR_INFO = null; rInfoAdmin(el('isi')); window.scrollTo(0, 0); }
+function toggleInfo(i){
+  var x = DATA.info[i];
+  google.script.run.withSuccessHandler(function(l){ DATA.info = l; rInfoAdmin(el('isi')); pesanSel('pbMsg', 'ok', x.aktif ? 'Disembunyikan dari mitra.' : 'Ditampilkan ke mitra.'); })
+    .withFailureHandler(function(e){ pesanSel('pbMsg', 'galat', galatPesan(e)); }).adminStatusInfo(KRED.u, KRED.s, x.id, !x.aktif);
 }
 pulihSesi();
 </script>
