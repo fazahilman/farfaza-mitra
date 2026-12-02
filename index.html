@@ -286,6 +286,33 @@
   .chip{border:1px solid var(--u2);background:#fff;color:var(--u2);border-radius:18px;padding:6px 16px;font-size:14px;cursor:pointer}
   .chip.on{background:var(--u2);color:#fff}
   .hgblok{border:1px dashed var(--garis);border-radius:10px;padding:8px 10px;margin-top:8px;background:#FDFAFD}
+
+  .kb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--garis);box-shadow:0 2px 10px rgba(74,17,96,.08)}
+  .kb-h{background:linear-gradient(150deg,#5A1773 0%,#43105A 50%,#2A0B3D 100%);color:#fff;padding:14px 14px 12px}
+  .kb-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
+  .kb-pil{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border:1px solid rgba(232,199,102,.7);color:#E8C766;border-radius:99px;padding:2px 9px}
+  .kb-h h3{margin:8px 0 0;font-size:20px;color:#fff}
+  .kb-h .sub{font-size:12px;color:#d9c8e0;margin-top:2px}
+  .kb-q{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;font-size:12.5px}
+  .kb-q b{font-size:15px;color:#F0CF86}.kb-q .hbs{color:#ffb4b4}
+  .kb-q button{border:1px solid rgba(240,207,134,.6);background:transparent;color:#F0CF86;border-radius:7px;min-width:28px;height:26px;font:700 14px/1 inherit;cursor:pointer;padding:0 7px}
+  .kb-q .atur{font-size:11.5px;font-weight:600}
+  .kb-q input{width:64px;height:26px;text-align:center;border-radius:7px;border:1px solid rgba(240,207,134,.6);background:rgba(255,255,255,.95);color:#2A0B3D}
+  .kb-g3{display:grid;grid-template-columns:repeat(3,1fr);background:#F4ECF8;border-bottom:1px solid var(--garis)}
+  .kb-g3>div{padding:8px 10px;font-size:13px;font-weight:600;color:#2A0B3D}
+  .kb-g3>div small{display:block;font-size:9.5px;letter-spacing:.08em;font-weight:500;color:#7B5A8A;text-transform:uppercase}
+  .kb-b{padding:10px 12px}
+  .kb-ht{background:#F4ECF8;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px}
+  .kb-ht div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.kb-ht span{color:#7B5A8A;text-transform:uppercase;font-size:10px;letter-spacing:.06em;padding-top:2px}.kb-ht b{text-align:right}
+  .kb-tab{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .kb-tab button{border:1px solid #d9c8e0;background:#fff;color:#4A1160;border-radius:99px;padding:3px 12px;font:600 12px/1.4 inherit;cursor:pointer}
+  .kb-tab button.on{background:#6A1B87;color:#fff;border-color:#6A1B87}
+  .kb-hr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+  .kb-hr>div{background:#F4ECF8;border-radius:10px;text-align:center;padding:6px 4px;font-size:10px;color:#7B5A8A;text-transform:uppercase;letter-spacing:.05em}
+  .kb-hr b{display:block;font-size:13.5px;color:#4A1160;text-transform:none;letter-spacing:0;margin-top:2px}
+  .kb-lbl{font-size:10px;color:#7B5A8A;text-transform:uppercase;letter-spacing:.06em;margin:6px 0 2px}
+  .kb-tl{border:1px solid var(--garis);border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:8px}
+  .kb-b details{margin-top:8px;font-size:12.5px}.kb-b summary{cursor:pointer;color:#4A1160;font-weight:600}
   .edimg{position:relative;max-width:420px;touch-action:none;user-select:none;-webkit-user-select:none;margin:8px 0}
   .edimg img{width:100%;display:block;border-radius:6px;border:1px solid var(--garis)}
   .edbox{position:absolute;border:2px dashed #E7C65A;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:move;touch-action:none;line-height:1.15}
@@ -507,7 +534,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-02-a';
+var VERSI_HALAMAN = '2026-12-02-b';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -724,6 +751,43 @@ function tambahKuotaTanggal(){
   if (n === '') { el('kqtm').textContent = 'Isi kuota jual.'; return; }
   simpanKuotaServer(t, Number(n), 'kqtm');
 }
+var KB_PKT = {}, KB_ATUR = {};
+function kartuAdminKb(t, j, p, list, when){
+  var r = DATA, kq = (r.kuota || {})[t], ada = kq !== undefined, sisa = ada ? kq - list.length : 0;
+  var kode = (j && j.program) || (p && p.program) || '', judul = (p && (p.label || p.judul)) || (j && j.program) || '';
+  var q = '<div class="kb-q"><span>Sisa kuota</span>' + (ada ? '<b' + (sisa <= 0 ? ' class="hbs"' : '') + '>' + (sisa <= 0 ? 'Penuh' : sisa) + '</b><span>dari ' + kq + (list.length ? ' · terisi ' + list.length : '') + '</span>' : '<b>-</b><span>belum diatur</span>') +
+    '<button type="button" onclick="ubahKuota(\'' + t + '\', -1)" aria-label="Kurangi kuota">−</button><button type="button" onclick="ubahKuota(\'' + t + '\', 1)" aria-label="Tambah kuota">+</button>' +
+    '<button type="button" class="atur" onclick="aturKuotaKb(\'' + t + '\')">Atur</button>' +
+    (KB_ATUR[t] ? '<input id="kq_' + t + '" type="number" min="0" max="999" value="' + (ada ? kq : '') + '" placeholder="total" onchange="setKuota(\'' + t + '\', this.value)">' : '') +
+    '<span id="kqm_' + t + '" class="kecil" style="color:#F0CF86"></span></div>';
+  var d = hari(r.hariIni, t);
+  var head = '<div class="kb-h"><div class="kb-top"><span class="kb-pil">' + esc(kode || 'Jadwal') + '</span>' + (judul && judul !== kode ? '<span class="kb-pil">' + esc(judul) + '</span>' : '') + '</div>' +
+    '<h3>' + esc(tglPanjang(t)) + '</h3><div class="sub">' + (d === 0 ? 'Hari ini' : d > 0 ? 'Berangkat ' + d + ' hari lagi' : (-d) + ' hari lalu') + '</div>' + q + '</div>';
+  var dur = p && p.durasi ? p.durasi + (/\d$/.test(String(p.durasi)) ? ' hari' : '') : '';
+  var g3 = '<div class="kb-g3"><div><small>Berangkat</small>' + esc(tglPendek(t)) + '</div><div><small>Maskapai</small>' + esc((p && p.maskapai) || '-') + '</div><div><small>Durasi</small>' + esc(dur || '-') + '</div></div>';
+  var body = '';
+  var pks = (p && p.pakets) || [], i = Math.min(KB_PKT[t] || 0, Math.max(0, pks.length - 1)), q0 = pks[i];
+  if (q0) {
+    if (pks.length > 1) body += '<div class="kb-tab">' + pks.map(function(x, n){ return '<button type="button" class="' + (n === i ? 'on' : '') + '" onclick="pilihKbPaket(\'' + t + '\', ' + n + ')">' + esc(x.nama || 'Paket ' + (n + 1)) + '</button>'; }).join('') + '</div>';
+    var hot = function(l, nm, b, hr){ return nm ? '<div><span>' + l + '</span><b>' + esc(nm) + (hr ? ' (' + esc(hr) + ' hari)' : '') + '</b></div>' : ''; };
+    var hk = hot('Madinah', q0.hotelMadinah, q0.bintangMadinah, q0.hariMadinah) + hot('Makkah', q0.hotelMakkah, q0.bintangMakkah, q0.hariMakkah);
+    if (hk) body += '<div class="kb-ht">' + hk + '</div>';
+    var hrg = function(v){ if (!v) return '-'; var m = v / 1000000; return 'Rp ' + (Math.round(m * 10) / 10).toString().replace('.', ',') + ' jt'; };
+    body += '<div class="kb-lbl">Harga Referensi</div><div class="kb-hr"><div>Quad<b>' + hrg(q0.quad) + '</b></div><div>Triple<b>' + hrg(q0.triple) + '</b></div><div>Double<b>' + hrg(q0.double) + '</b></div></div>' +
+      '<div class="kb-lbl">Harga Resmi</div><div class="kb-hr"><div>Quad<b>' + hrg(q0.rQuad) + '</b></div><div>Triple<b>' + hrg(q0.rTriple) + '</b></div><div>Double<b>' + hrg(q0.rDouble) + '</b></div></div>';
+  } else if (!p) body += '<div class="kecil" style="margin-bottom:6px">Belum ada paket harga untuk tanggal ini (menu Harga).</div>';
+  if (p) body += '<div class="kecil">Tayang: Referensi ' + (p.tayangRef ? 'ya' : 'tidak') + ' · Resmi ' + (p.tayangResmi === 'Semua' ? 'semua' : p.tayangResmi === 'Pilih' ? 'dipilih' : 'tidak') + '</div>';
+  body += '<div class="kb-tl">TL: <b>' + esc((j && j.tl) || 'belum diisi') + '</b> · Mutawif: <b>' + esc((j && j.mutawif) || 'belum diisi') + '</b></div>';
+  if (j && j.catatan) body += '<div class="kecil" style="margin-top:6px">' + esc(j.catatan) + '</div>';
+  if (p && (p.termasuk || p.tidak || p.bonus)) body += '<details><summary>Sudah dan belum termasuk</summary>' +
+    (p.termasuk ? '<div class="kb-lbl">Sudah termasuk</div><ul style="margin:2px 0 0 16px;padding:0">' + barisList(p.termasuk).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    (p.tidak ? '<div class="kb-lbl">Belum termasuk</div><ul style="margin:2px 0 0 16px;padding:0">' + barisList(p.tidak).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    (p.bonus ? '<div class="kb-lbl">Bonus</div><div>' + esc(p.bonus) + '</div>' : '') + '</details>';
+  body += list.length ? '<details><summary>Manifest (' + list.length + ' orang)</summary>' + manifest(list, t) + '</details>' : '<div class="kecil" style="margin-top:8px">Belum ada jamaah tercatat di tanggal ini.</div>';
+  return '<div class="kb">' + head + g3 + '<div class="kb-b">' + body + '</div></div>';
+}
+function pilihKbPaket(t, n){ KB_PKT[t] = n; var y = window.scrollY; rKeberangkatan(el('isi')); window.scrollTo(0, y); }
+function aturKuotaKb(t){ KB_ATUR[t] = !KB_ATUR[t]; var y = window.scrollY; rKeberangkatan(el('isi')); window.scrollTo(0, y); var i = el('kq_' + t); if (i) i.focus(); }
 function paketTanggal(t){
   var l = ((DATA.harga && DATA.harga.paket) || []).filter(function(p){ return p.iso === t && p.status !== 'Arsip'; });
   if (!l.length) return '';
@@ -753,6 +817,10 @@ function rKeberangkatan(isi){
   var akan = semua.filter(function(t){ return t >= r.hariIni; }), lalu = semua.filter(function(t){ return t < r.hariIni && g[t]; }).reverse();
   function kartu(t){
     var j = jad[t], list = g[t] || [], d = hari(r.hariIni, t);
+    if (r.tipe === 'admin' && t >= r.hariIni) {
+      var pp = ((r.harga && r.harga.paket) || []).filter(function(x){ return x.iso === t && x.status !== 'Arsip'; })[0];
+      return kartuAdminKb(t, j, pp, list);
+    }
     var when = d === 0 ? 'Hari ini' : d > 0 ? 'H-' + d : (-d) + ' hari lalu';
     var jenis = {}; list.forEach(function(x){ if (x.jenis) jenis[x.jenis] = 1; });
     var nama = list.map(function(x){ return esc(x.nama); }).join(', ');
