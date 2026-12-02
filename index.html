@@ -290,19 +290,21 @@
   .chip.on{background:var(--u2);color:#fff}
   .hgblok{border:1px dashed var(--garis);border-radius:10px;padding:8px 10px;margin-top:8px;background:#FDFAFD}
 
-  .pb{border:1px solid var(--garis);border-radius:12px;background:#fff;overflow:hidden;margin:0 0 8px}
-  .pb .pbr{display:flex;gap:10px;padding:8px 10px;cursor:pointer;align-items:center}
-  .pb .th{width:56px;height:56px;border-radius:9px;object-fit:cover;flex:none;background:#eee}
-  .pb .tx{min-width:0;flex:1}.pb .jd2{font-weight:700;font-size:14px;margin:3px 0 1px;line-height:1.3}
-  .pb .rg{font-size:12.5px;color:var(--abu);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-  .pb .pnh{color:var(--abu);font-size:18px;flex:none;transition:transform .15s}.pb.buka .pnh{transform:rotate(90deg)}
-  .pb .det{display:none;padding:0 10px 10px}.pb.buka .det{display:block}.pb.buka .rg{display:none}
-  .pb .det img{display:block;width:100%;max-height:420px;object-fit:contain;background:#f4f1f5;border-radius:10px;margin-bottom:8px}
-  .pb .det p{margin:0 0 8px;white-space:pre-wrap;line-height:1.5;font-size:14px}
-  .pb .adm{padding:0 10px 10px;display:flex;gap:8px;flex-wrap:wrap}
-  .pbl{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;background:#6b7280}
-  .pbl.Closing{background:#0f766e}.pbl.Program{background:#7c3aed}.pbl.Info{background:#2563eb}.pbl.Penting{background:#dc2626}
-  .pb .a{display:inline-block;margin-top:2px;padding:8px 14px;border-radius:10px;background:#4a1160;color:#fff;text-decoration:none;font-weight:600;font-size:13px}
+  .pbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:16px}
+  .pb{background:#fff;border:1px solid var(--garis);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .pb .hd{background:linear-gradient(135deg,#4A0E4E,#7A2D7E);color:#fff;padding:14px 16px;cursor:pointer}
+  .pb .jd2{font-size:19px;font-family:Georgia,serif;line-height:1.25;margin-top:8px}
+  .pb .tgl{font-size:11px;opacity:.8;margin-left:6px}
+  .pb .gb{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#eee;cursor:pointer}
+  .pb.buka .gb{aspect-ratio:auto;max-height:520px;object-fit:contain;background:#f4f1f5}
+  .pb .bd{padding:12px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .pb .rg{font-size:13.5px;line-height:1.5;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .pb.buka .rg{display:block;overflow:visible}
+  .pb .lbh{font-size:12px;color:var(--abu);cursor:pointer}
+  .pb .adm{padding:0 16px 14px;display:flex;gap:8px;flex-wrap:wrap}
+  .pbl{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:#fff;background:#6b7280}
+  .pbl.Closing{background:#0f766e}.pbl.Program{background:#8b5cf6}.pbl.Info{background:#2563eb}.pbl.Penting{background:#dc2626}
+  .pb .a{display:inline-block;padding:9px 14px;border-radius:10px;background:#4A0E4E;color:#fff;text-decoration:none;font-weight:600;font-size:13px;text-align:center}
   .kb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--garis);box-shadow:0 2px 10px rgba(74,17,96,.08)}
   .kb-h{background:linear-gradient(150deg,#5A1773 0%,#43105A 50%,#2A0B3D 100%);color:#fff;padding:14px 14px 12px}
   .kb-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
@@ -610,7 +612,7 @@ function blokTopJamaah(){
 }
 function rBeranda(isi){
   var r = DATA, m = r.mitra, html = '';
-  if (r.tipe === 'mitra' && !r.beku) html += blokInfo(4);
+  if (r.tipe === 'mitra' && !r.beku) html += blokInfo(3);
   if (r.tipe === 'mitra') {
     html += '<h2>Kartu saya</h2><div class="kartuwrap">' +
       '<div class="kk"><div id="kMitra"></div><div class="btn"><button id="bBalik" onclick="balik()">Lihat sisi belakang</button><button onclick="unduh(\'kMitra\',\'kartu-mitra-' + esc(m.kode) + '.png\')">Unduh kartu mitra</button></div></div>' +
@@ -1528,20 +1530,21 @@ function isiMateriAwal(){
 var FORM_INFO = null, GBR_INFO = null;
 function kartuInfo(x, adm, i){
   var ket = adm ? 'Untuk ' + x.untuk + ' · ' + (x.mulai ? tglPendek(x.mulai) : 'langsung') + ' s.d. ' + (x.berakhir ? tglPendek(x.berakhir) : 'tanpa batas') + ' · ' + (x.aktif ? (x.berakhir && x.berakhir < DATA.hariIni ? 'Sudah berakhir' : 'Tayang') : 'Disembunyikan') : (x.mulai ? tglPendek(x.mulai) : '');
-  return '<div class="pb"><div class="pbr" onclick="this.parentNode.classList.toggle(\'buka\')">' + (x.gambar ? '<img class="th" src="' + esc(x.gambar) + '" alt="" loading="lazy">' : '') +
-    '<div class="tx"><span class="pbl ' + esc(x.kategori) + '">' + esc(x.kategori) + '</span> <span class="kecil">' + esc(ket) + '</span><div class="jd2">' + esc(x.judul) + '</div>' + (x.isi ? '<div class="rg">' + esc(x.isi) + '</div>' : '') + '</div><span class="pnh">&#8250;</span></div>' +
-    '<div class="det">' + (x.gambar ? '<img src="' + esc(x.gambar) + '" alt="' + esc(x.judul) + '" loading="lazy">' : '') + (x.isi ? '<p>' + esc(x.isi) + '</p>' : '') +
+  var tg = 'this.closest(\'.pb\').classList.toggle(\'buka\')', panjang = x.isi && (x.isi.length > 140 || x.isi.split('\n').length > 3);
+  return '<div class="pb"><div class="hd" onclick="' + tg + '"><span class="pbl ' + esc(x.kategori) + '">' + esc(x.kategori) + '</span>' + (ket ? '<span class="tgl">' + esc(ket) + '</span>' : '') + '<div class="jd2">' + esc(x.judul) + '</div></div>' +
+    (x.gambar ? '<img class="gb" src="' + esc(x.gambar) + '" alt="' + esc(x.judul) + '" loading="lazy" onclick="' + tg + '">' : '') +
+    '<div class="bd">' + (x.isi ? '<div class="rg">' + esc(x.isi) + '</div>' : '') + (panjang || x.gambar ? '<div class="lbh" onclick="' + tg + '">Ketuk untuk melihat lengkap / menutup</div>' : '') +
     (x.link ? '<a class="a" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.teksLink || 'Buka') + '</a>' : '') + '</div>' +
     (adm ? '<div class="adm"><button onclick="editInfo(' + i + ')">Edit</button><button onclick="toggleInfo(' + i + ')">' + (x.aktif ? 'Sembunyikan' : 'Tampilkan') + '</button></div>' : '') + '</div>';
 }
 function blokInfo(n){
   var l = DATA.info || []; if (!l.length) return '';
-  return '<h2 style="margin-bottom:8px">Pemberitahuan</h2>' + l.slice(0, n).map(function(x){ return kartuInfo(x, false); }).join('') +
+  return '<h2 style="margin-bottom:8px">Pemberitahuan</h2>' + '<div class="pbg">' + l.slice(0, n).map(function(x){ return kartuInfo(x, false); }).join('') + '</div>' +
     (l.length > n ? '<p style="margin:0 0 14px"><button onclick="buka(\'pemberitahuan\')">Lihat semua (' + l.length + ')</button></p>' : '');
 }
 function rInfo(isi){
   var l = DATA.info || [];
-  isi.innerHTML = '<h2>Pemberitahuan</h2>' + (l.length ? l.map(function(x){ return kartuInfo(x, false); }).join('') : '<div class="kotak kecil">Belum ada pemberitahuan saat ini.</div>');
+  isi.innerHTML = '<h2>Pemberitahuan</h2>' + (l.length ? '<div class="pbg">' + l.map(function(x){ return kartuInfo(x, false); }).join('') + '</div>' : '<div class="kotak kecil">Belum ada pemberitahuan saat ini.</div>');
 }
 function rInfoAdmin(isi){
   var l = DATA.info || [], f = FORM_INFO;
@@ -1561,7 +1564,7 @@ function rInfoAdmin(isi){
     '<div id="pb_prev" style="margin-top:8px">' + (f && f.gambar ? '<img src="' + esc(f.gambar) + '" style="max-width:240px;border-radius:10px"><div><label style="display:inline"><input type="checkbox" id="pb_hapus"> Hapus gambar ini</label></div>' : '') + '</div>' +
     '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="utama" id="pbSimpan" onclick="simpanInfo()">' + (f ? 'Simpan perubahan' : 'Terbitkan') + '</button>' + (f ? '<button onclick="FORM_INFO=null;rInfoAdmin(el(\'isi\'))">Batal</button>' : '') + '<span id="pbForm" class="kecil"></span></div></div>' +
     '<h3 style="font-size:15px;margin:18px 0 8px">Semua pemberitahuan (' + l.length + ')</h3>' +
-    (l.length ? l.map(function(x, i){ return kartuInfo(x, true, i); }).join('') : '<div class="kotak kecil">Belum ada.</div>');
+    (l.length ? '<div class="pbg">' + l.map(function(x, i){ return kartuInfo(x, true, i); }).join('') + '</div>' : '<div class="kotak kecil">Belum ada.</div>');
 }
 function pilihGbrInfo(){
   var f = el('pb_gbr').files[0], h = el('pb_prev'); GBR_INFO = null; if (!f) return;
