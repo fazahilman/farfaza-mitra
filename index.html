@@ -507,7 +507,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-11-30-e';
+var VERSI_HALAMAN = '2026-12-02-a';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
