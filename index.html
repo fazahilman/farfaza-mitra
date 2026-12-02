@@ -700,11 +700,55 @@ function unduhManifest(t){
   a.download = 'manifest-' + t + '.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
 // ===== KEBERANGKATAN =====
+var KQ_TIMER = {};
+function simpanKuotaServer(t, n, pesanId){
+  var m = el(pesanId); if (m) m.textContent = 'Menyimpan...';
+  var y = window.scrollY;
+  google.script.run.withSuccessHandler(function(k){ DATA.kuota = k; if (MENU === 'keberangkatan') { rKeberangkatan(el('isi')); window.scrollTo(0, y); } })
+    .withFailureHandler(function(e){ var m2 = el(pesanId); if (m2) { m2.textContent = galatPesan(e); m2.style.color = '#B3261E'; } })
+    .adminSimpanKuota(KRED.u, KRED.s, t, n);
+}
+function ubahKuota(t, d){
+  var k = (DATA.kuota || {})[t], n = Math.max(0, Math.min(999, (k === undefined ? 0 : k) + d));
+  DATA.kuota = DATA.kuota || {}; DATA.kuota[t] = n;
+  var inp = el('kq_' + t); if (inp) inp.value = n;
+  clearTimeout(KQ_TIMER[t]); KQ_TIMER[t] = setTimeout(function(){ simpanKuotaServer(t, n, 'kqm_' + t); }, 500);
+}
+function setKuota(t, v){
+  var n = Math.round(Number(v)); if (!isFinite(n) || n < 0 || n > 999) { var m = el('kqm_' + t); if (m) { m.textContent = 'Isi angka 0-999.'; m.style.color = '#B3261E'; } return; }
+  DATA.kuota = DATA.kuota || {}; DATA.kuota[t] = n; simpanKuotaServer(t, n, 'kqm_' + t);
+}
+function tambahKuotaTanggal(){
+  var t = el('kqt').value, n = el('kqn').value;
+  if (!t) { el('kqtm').textContent = 'Pilih tanggal dulu.'; return; }
+  if (n === '') { el('kqtm').textContent = 'Isi kuota jual.'; return; }
+  simpanKuotaServer(t, Number(n), 'kqtm');
+}
+function paketTanggal(t){
+  var l = ((DATA.harga && DATA.harga.paket) || []).filter(function(p){ return p.iso === t && p.status !== 'Arsip'; });
+  if (!l.length) return '';
+  function hrg(v){ return v ? rp(v) : '<span class="kecil">belum diisi</span>'; }
+  return l.map(function(p){
+    var head = esc(p.label || p.judul || 'Paket') + ((p.maskapai || p.durasi) ? ' <span class="kecil">· ' + esc([p.maskapai, p.durasi ? p.durasi + (/\d$/.test(String(p.durasi)) ? ' hari' : '') : ''].filter(String).join(' · ')) + '</span>' : '');
+    var tay = '<span class="kecil">' + (p.tayangRef ? 'Referensi: tayang' : 'Referensi: tidak') + ' · Resmi: ' + (p.tayangResmi === 'Semua' ? 'semua' : p.tayangResmi === 'Pilih' ? 'dipilih' : 'tidak') + '</span>';
+    var pk = (p.pakets || []).map(function(q){
+      var hotel = [q.hotelMadinah ? 'Madinah: ' + esc(q.hotelMadinah) + (q.bintangMadinah ? ' ' + bintang(q.bintangMadinah) : '') : '', q.hotelMakkah ? 'Makkah: ' + esc(q.hotelMakkah) + (q.bintangMakkah ? ' ' + bintang(q.bintangMakkah) : '') : ''].filter(String).join(' · ');
+      return '<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--garis)"><b>' + esc(q.nama || 'Paket') + '</b>' + (hotel ? '<div class="kecil">' + hotel + '</div>' : '') +
+        '<div class="kecil">Referensi (Quad/Triple/Double): ' + hrg(q.quad) + ' / ' + hrg(q.triple) + ' / ' + hrg(q.double) + '</div>' +
+        '<div class="kecil">Resmi (Quad/Triple/Double): ' + hrg(q.rQuad) + ' / ' + hrg(q.rTriple) + ' / ' + hrg(q.rDouble) + '</div></div>';
+    }).join('');
+    return '<div class="kotak" style="margin:8px 0;padding:10px"><div style="font-size:14px"><b>' + head + '</b></div><div>' + tay + '</div>' + pk + '</div>';
+  }).join('');
+}
 function rKeberangkatan(isi){
   var r = DATA, g = grupKeberangkatan(), jad = {};
   r.jadwal.forEach(function(j){ jad[j.iso] = j; });
   var tanggal = {}; Object.keys(g).forEach(function(k){ tanggal[k] = 1; });
   r.jadwal.forEach(function(j){ tanggal[j.iso] = 1; });
+  if (r.tipe === 'admin') {
+    Object.keys(r.kuota || {}).forEach(function(k){ tanggal[k] = 1; });
+    ((r.harga && r.harga.paket) || []).forEach(function(p){ if (p.iso && p.iso >= r.hariIni && p.status !== 'Arsip') tanggal[p.iso] = 1; });
+  }
   var semua = Object.keys(tanggal).sort();
   var akan = semua.filter(function(t){ return t >= r.hariIni; }), lalu = semua.filter(function(t){ return t < r.hariIni && g[t]; }).reverse();
   function kartu(t){
@@ -712,12 +756,21 @@ function rKeberangkatan(isi){
     var when = d === 0 ? 'Hari ini' : d > 0 ? 'H-' + d : (-d) + ' hari lalu';
     var jenis = {}; list.forEach(function(x){ if (x.jenis) jenis[x.jenis] = 1; });
     var nama = list.map(function(x){ return esc(x.nama); }).join(', ');
-    return '<div class="kartu2"><div style="display:flex;justify-content:space-between;gap:8px"><h3>' + esc(tglPanjang(t)) + '</h3><span class="lencana">' + when + '</span></div>' +
+    var kb = '';
+    if (r.tipe === 'admin' && t >= r.hariIni) {
+      var kq = (r.kuota || {})[t], ada = kq !== undefined, sisa = ada ? kq - list.length : 0;
+      kb = '<div class="kotak" style="margin:8px 0;padding:10px"><div class="baris2"><span>Kuota jual</span><b>' + (ada ? kq + ' kursi' : 'Belum diatur') + '</b></div>' +
+        (ada ? '<div class="baris2"><span>Terisi</span><b>' + list.length + '</b></div><div class="baris2"><span>Sisa</span><b style="color:' + (sisa <= 0 ? '#B3261E' : sisa <= 3 ? '#B26A00' : '#1B7F3B') + '">' + (sisa <= 0 ? 'Penuh' + (sisa < 0 ? ' (lebih ' + (-sisa) + ')' : '') : sisa + ' kursi') + '</b></div>' : '') +
+        '<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><button type="button" onclick="ubahKuota(\'' + t + '\', -1)" aria-label="Kurangi kuota">−</button>' +
+        '<input id="kq_' + t + '" type="number" min="0" max="999" value="' + (ada ? kq : '') + '" placeholder="0" style="width:80px;text-align:center" onchange="setKuota(\'' + t + '\', this.value)">' +
+        '<button type="button" onclick="ubahKuota(\'' + t + '\', 1)" aria-label="Tambah kuota">+</button><span id="kqm_' + t + '" class="kecil"></span></div></div>';
+    }
+    return '<div class="kartu2"><div style="display:flex;justify-content:space-between;gap:8px"><h3>' + esc(tglPanjang(t)) + '</h3><span class="lencana">' + when + '</span></div>' + kb + (r.tipe === 'admin' && t >= r.hariIni ? paketTanggal(t) : '') +
       (j && j.program ? '<div class="kecil">' + esc(j.program) + '</div>' : (Object.keys(jenis).length ? '<div class="kecil">' + esc(Object.keys(jenis).join(', ')) + '</div>' : '')) +
       (j ? '<div class="baris2" style="margin-top:6px"><span>Tour leader</span><b>' + esc(j.tl || '-') + '</b></div><div class="baris2"><span>Mutawif</span><b>' + esc(j.mutawif || '-') + '</b></div>' + (j.catatan ? '<div class="kecil" style="margin-top:6px">' + esc(j.catatan) + '</div>' : '') : '') +
       (list.length ? '<div class="baris2"><span>' + (r.tipe === 'admin' ? 'Jumlah jamaah' : 'Jamaah Anda') + '</span><b>' + list.length + ' orang</b></div><details><summary>Lihat manifest</summary>' + manifest(list, t) + '</details>' : '<div class="kecil" style="margin-top:6px">Tidak ada jamaah tercatat di tanggal ini.</div>') + '</div>';
   }
-  var h = '<h2>Keberangkatan mendatang</h2>' + (akan.length ? '<div class="brgrid">' + akan.map(kartu).join('') + '</div>' : '<div class="kotak kecil">Belum ada jadwal keberangkatan mendatang.</div>');
+  var h = '<h2>Keberangkatan mendatang</h2>' + (r.tipe === 'admin' ? '<div class="kotak" style="margin:0 0 12px"><b style="font-size:14px">Tambah tanggal keberangkatan</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><input id="kqt" type="date" min="' + r.hariIni + '"><input id="kqn" type="number" min="0" max="999" placeholder="Kuota jual" style="width:110px"><button type="button" class="utama" onclick="tambahKuotaTanggal()">Tambah</button><span id="kqtm" class="kecil"></span></div><div class="kecil" style="margin-top:6px">Kuota jual adalah jumlah kursi yang boleh dijual per tanggal. Terisi dihitung dari jamaah terdaftar di tanggal itu (tidak termasuk Batal).</div></div>' : '') + (akan.length ? '<div class="brgrid">' + akan.map(kartu).join('') + '</div>' : '<div class="kotak kecil">Belum ada jadwal keberangkatan mendatang.</div>');
   h += '<h2>Keberangkatan terakhir</h2>' + (lalu.length ? '<div class="brgrid" id="brLalu">' + lalu.slice(0, 8).map(kartu).join('') + '</div>' + (lalu.length > 8 ? '<div style="text-align:center;margin:12px 0"><button id="brSemua" type="button">Tampilkan semua (' + lalu.length + ' keberangkatan)</button></div>' : '') : '<div class="kotak kecil">Belum ada riwayat keberangkatan.</div>');
   h += '<div class="catatan">Tour leader adalah mitra yang jamaahnya berangkat pada tanggal tersebut. Jadwal, tour leader, dan mutawif diisi admin Farfaza dan dapat berubah; konfirmasi final lewat WhatsApp resmi 0812-1371-1159.</div>';
   isi.innerHTML = h;
