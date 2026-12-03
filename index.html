@@ -545,14 +545,14 @@ function musim(ymd){
 }
 
 // ===== kerangka & menu =====
-var DAFTAR_MENU = { ringkasan: 'Ringkasan', mitra: 'Mitra', beranda: 'Beranda', kemitraan: 'Kemitraan', keberangkatan: 'Keberangkatan', jamaah: 'Jamaah', harga: 'Harga', brosur: 'Brosur', pembekalan: 'Pembekalan', pemberitahuan: 'Pemberitahuan', profil: 'Profil' };
+var DAFTAR_MENU = { ringkasan: 'Ringkasan', mitra: 'Mitra', beranda: 'Beranda', kemitraan: 'Kemitraan', keberangkatan: 'Keberangkatan', jamaah: 'Jamaah', harga: 'Harga', brosur: 'Brosur', pembekalan: 'Pembekalan', pemberitahuan: 'Pemberitahuan', dokumen: 'Dokumen', profil: 'Profil' };
 function menuTersedia(){
-  if (DATA.tipe === 'admin') return ['ringkasan', 'mitra', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
+  if (DATA.tipe === 'admin') return ['ringkasan', 'mitra', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'dokumen', 'profil'];
   if (DATA.tipe === 'pusat') return ['beranda', 'keberangkatan', 'jamaah', 'profil'];
   if (DATA.beku) return ['beranda', 'kemitraan'];
-  return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
+  return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'dokumen', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-02-h';
+var VERSI_HALAMAN = '2026-12-03-a';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -574,7 +574,7 @@ function buka(nama){
   MENU = nama; hapusGrafik();
   el('menu').innerHTML = ada.map(function(k){ return '<button class="' + (k === nama ? 'on' : '') + '" onclick="buka(\'' + k + '\')">' + DAFTAR_MENU[k] + '</button>'; }).join('');
   var isi = el('isi');
-  ({ ringkasan: rRingkasan, mitra: rMitra, beranda: rBeranda, kemitraan: rKemitraan, keberangkatan: rKeberangkatan, jamaah: rJamaah, harga: DATA.tipe === 'admin' ? rHargaAdmin : rHarga, brosur: DATA.tipe === 'admin' ? rBrosurAdmin : rBrosur, pembekalan: DATA.tipe === 'admin' ? rPembekalanAdmin : rPembekalan, pemberitahuan: DATA.tipe === 'admin' ? rInfoAdmin : rInfo, profil: rProfil })[nama](isi);
+  ({ ringkasan: rRingkasan, mitra: rMitra, beranda: rBeranda, kemitraan: rKemitraan, keberangkatan: rKeberangkatan, jamaah: rJamaah, harga: DATA.tipe === 'admin' ? rHargaAdmin : rHarga, brosur: DATA.tipe === 'admin' ? rBrosurAdmin : rBrosur, pembekalan: DATA.tipe === 'admin' ? rPembekalanAdmin : rPembekalan, pemberitahuan: DATA.tipe === 'admin' ? rInfoAdmin : rInfo, dokumen: DATA.tipe === 'admin' ? rDokumenAdmin : rDokumen, profil: rProfil })[nama](isi);
 }
 
 // ===== turunan data =====
@@ -1589,6 +1589,47 @@ function toggleInfo(i){
   var x = DATA.info[i];
   google.script.run.withSuccessHandler(function(l){ DATA.info = l; rInfoAdmin(el('isi')); pesanSel('pbMsg', 'ok', x.aktif ? 'Disembunyikan dari mitra.' : 'Ditampilkan ke mitra.'); })
     .withFailureHandler(function(e){ pesanSel('pbMsg', 'galat', galatPesan(e)); }).adminStatusInfo(KRED.u, KRED.s, x.id, !x.aktif);
+}
+// ===== DOKUMEN (Company Profile + Katalog Harga) =====
+function rDokumen(isi){
+  var l = DATA.berkas || [];
+  isi.innerHTML = '<h2>Dokumen</h2>' + (l.length ? '<div class="pbg">' + l.map(function(x){
+    return '<div class="pb"><div class="hd"><span class="pbl Info">' + (x.slot === 'COMPRO' ? 'Profil' : 'Harga') + '</span><div class="jd2">' + esc(x.slot === 'COMPRO' ? 'Company Profile Farfaza' : 'Katalog Harga') + '</div></div>' +
+      '<img class="gb" src="' + esc(x.thumb) + '" alt="" loading="lazy" style="cursor:default" onerror="this.style.display=\'none\'">' +
+      '<div class="bd"><div class="kecil">' + esc(x.nama) + (x.diubah ? ' · diperbarui ' + esc(x.diubah.slice(0, 10)) : '') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="a" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">Lihat</a><a class="a" style="background:#fff;color:#4A0E4E;border:1px solid #4A0E4E" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">Unduh</a></div></div></div>';
+  }).join('') + '</div>' : '<div class="kotak kecil">Belum ada dokumen. Hubungi WhatsApp resmi 0812-1371-1159.</div>');
+}
+function rDokumenAdmin(isi){
+  var l = DATA.berkas || [];
+  isi.innerHTML = '<h2>Dokumen</h2><p class="kecil" style="margin:0 0 8px">Company Profile tampil ke semua mitra. Katalog Harga punya dua versi: mitra Resmi hanya melihat versi Resmi, mitra Referensi hanya versi Referensi. Unggah ulang untuk mengganti file (PDF, PNG, JPG, WEBP, maks ~6 MB).</p><div id="bkMsg" class="kecil" style="margin:4px 0"></div><div class="pbg">' +
+    l.map(function(x){
+      return '<div class="pb"><div class="hd"><span class="pbl ' + (x.ada ? 'Closing' : 'Penting') + '">' + (x.ada ? 'Terunggah' : 'Belum ada') + '</span><span class="tgl">Untuk ' + esc(x.untuk) + '</span><div class="jd2">' + esc(x.judul) + '</div></div>' +
+        (x.ada ? '<img class="gb" src="' + esc(x.thumb) + '" alt="" loading="lazy" style="cursor:default" onerror="this.style.display=\'none\'">' : '') +
+        '<div class="bd">' + (x.ada ? '<div class="kecil">' + esc(x.nama) + ' · ' + esc(x.diubah) + '</div><a href="' + esc(x.lihat) + '" target="_blank" rel="noopener" class="kecil">Buka file</a>' : '') +
+        '<input type="file" id="bk_f_' + x.slot + '" accept="application/pdf,image/png,image/jpeg,image/webp">' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="utama" id="bk_b_' + x.slot + '" onclick="unggahBerkas(\'' + x.slot + '\')">' + (x.ada ? 'Ganti file' : 'Unggah') + '</button>' + (x.ada ? '<button onclick="hapusBerkas(\'' + x.slot + '\')">Hapus</button>' : '') + '</div>' +
+        '<div id="bk_m_' + x.slot + '" class="kecil"></div></div></div>';
+    }).join('') + '</div>';
+}
+function unggahBerkas(slot){
+  var f = el('bk_f_' + slot).files[0], b = el('bk_b_' + slot);
+  if (!f) { pesanSel('bk_m_' + slot, 'galat', 'Pilih file dulu.'); return; }
+  if (f.size > 6.5 * 1024 * 1024) { pesanSel('bk_m_' + slot, 'galat', 'File terlalu besar (maksimal sekitar 6,5 MB).'); return; }
+  b.disabled = true; pesanSel('bk_m_' + slot, 'kecil', 'Mengunggah...');
+  var rd = new FileReader();
+  rd.onload = function(){
+    google.script.run.withSuccessHandler(function(l){ DATA.berkas = l; rDokumenAdmin(el('isi')); pesanSel('bkMsg', 'ok', 'Tersimpan. Mitra langsung melihatnya.'); })
+      .withFailureHandler(function(e){ b.disabled = false; pesanSel('bk_m_' + slot, 'galat', galatPesan(e)); })
+      .adminUnggahBerkas(KRED.u, KRED.s, slot, f.name, f.type, String(rd.result).split(',')[1] || '');
+  };
+  rd.onerror = function(){ b.disabled = false; pesanSel('bk_m_' + slot, 'galat', 'File tidak bisa dibaca.'); };
+  rd.readAsDataURL(f);
+}
+function hapusBerkas(slot){
+  if (!yakin('bkh' + slot, 'bkMsg', 'Hapus file ini dari tampilan mitra?')) return;
+  google.script.run.withSuccessHandler(function(l){ DATA.berkas = l; rDokumenAdmin(el('isi')); })
+    .withFailureHandler(function(e){ pesanSel('bkMsg', 'galat', galatPesan(e)); }).adminHapusBerkas(KRED.u, KRED.s, slot);
 }
 pulihSesi();
 </script>
