@@ -315,7 +315,9 @@
   .pb .a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#4A0E4E;color:#fff;text-decoration:none;font-weight:600;font-size:12.5px}
   .pb .a:hover{background:#6a1a70}.pb .a.o{background:#fff;color:#4A0E4E;border:1px solid #cdb6d3}.pb .a.o:hover{background:#f7eef9}
   .pb .a svg{width:14px;height:14px}
-  .pbg{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .pbg{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px}
+  .pb .bd{padding:10px 11px 12px}.pb .jd2{font-size:14px}.pb.kat .bd .jd2{font-size:14.5px}.pb .rg{font-size:12px}
+  .pb .a{padding:6px 11px;font-size:12px}.pb .a svg{width:12px;height:12px}.pb .cv .pbl{font-size:9.5px;padding:2px 8px}.pb.pst{border-radius:16px}.pb.kat{border-radius:16px}
   .pb.pst,.pb.kat{border:0;border-radius:20px;background:#fff;box-shadow:0 6px 18px rgba(74,14,78,.14)}
   .pb.pst:hover,.pb.kat:hover{box-shadow:0 14px 30px rgba(74,14,78,.24);transform:translateY(-3px)}
   .pb.pst .cv{height:auto;aspect-ratio:4/5;background:#efe6f2}.pb.pst .cv::after{display:none}.pb.pst .cv .pbl{display:none}
@@ -581,7 +583,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-04-i';
+var VERSI_HALAMAN = '2026-12-04-j';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
