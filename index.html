@@ -291,21 +291,21 @@
   .chip.on{background:var(--u2);color:#fff}
   .hgblok{border:1px dashed var(--garis);border-radius:10px;padding:8px 10px;margin-top:8px;background:#FDFAFD}
 
-  .pbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:16px}
+  .pbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:14px;align-items:start}
   .pb{background:#fff;border:1px solid var(--garis);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-  .pb .hd{background:linear-gradient(135deg,#4A0E4E,#7A2D7E);color:#fff;padding:14px 16px;cursor:pointer}
-  .pb .jd2{font-size:19px;font-family:Georgia,serif;line-height:1.25;margin-top:8px}
+  .pb .hd{background:linear-gradient(135deg,#4A0E4E,#7A2D7E);color:#fff;padding:10px 12px;cursor:pointer}
+  .pb .jd2{font-size:15px;font-family:Georgia,serif;line-height:1.25;margin-top:6px}
   .pb .tgl{font-size:11px;opacity:.8;margin-left:6px}
-  .pb .gb{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#eee;cursor:pointer}
+  .pb .gb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eee;cursor:pointer}
   .pb.buka .gb{aspect-ratio:auto;max-height:520px;object-fit:contain;background:#f4f1f5}
-  .pb .bd{padding:12px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
-  .pb .rg{font-size:13.5px;line-height:1.5;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .pb .bd{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .pb .rg{font-size:12.5px;line-height:1.45;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .pb.buka .rg{display:block;overflow:visible}
   .pb .lbh{font-size:12px;color:var(--abu);cursor:pointer}
   .pb .adm{padding:0 16px 14px;display:flex;gap:8px;flex-wrap:wrap}
   .pbl{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:#fff;background:#6b7280}
   .pbl.Closing{background:#0f766e}.pbl.Program{background:#8b5cf6}.pbl.Info{background:#2563eb}.pbl.Penting{background:#dc2626}
-  .pb .a{display:inline-block;padding:9px 14px;border-radius:10px;background:#4A0E4E;color:#fff;text-decoration:none;font-weight:600;font-size:13px;text-align:center}
+  .pb .a{display:inline-block;padding:7px 12px;border-radius:10px;background:#4A0E4E;color:#fff;text-decoration:none;font-weight:600;font-size:13px;text-align:center}
   .kb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--garis);box-shadow:0 2px 10px rgba(74,17,96,.08)}
   .kb-h{background:linear-gradient(150deg,#5A1773 0%,#43105A 50%,#2A0B3D 100%);color:#fff;padding:14px 14px 12px}
   .kb-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
@@ -553,7 +553,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-04-d';
+var VERSI_HALAMAN = '2026-12-04-e';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -1595,7 +1595,6 @@ function toggleInfo(i){
 function kartuBerkas(x){
   var lbl = x.slot === 'COMPRO' ? 'Profil' : x.slot === 'FAQ' ? 'Panduan' : 'Katalog', jdl = /^KATALOG/.test(x.slot) ? 'Katalog Harga' : x.judul;
   return '<div class="pb"><div class="hd"><span class="pbl Info">' + lbl + '</span><div class="jd2">' + esc(jdl) + '</div></div>' +
-    '<img class="gb" src="' + esc(x.thumb) + '" alt="" loading="lazy" style="cursor:default" onerror="this.style.display=\'none\'">' +
     '<div class="bd">' + (x.ket ? '<div class="rg" style="display:block;-webkit-line-clamp:unset">' + esc(x.ket) + '</div>' : '') + '<div class="kecil">' + esc(x.nama) + (x.diubah ? ' · diperbarui ' + esc(x.diubah.slice(0, 10)) : '') + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="a" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">Lihat</a><a class="a" style="background:#fff;color:#4A0E4E;border:1px solid #4A0E4E" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">Unduh</a></div></div></div>';
 }
