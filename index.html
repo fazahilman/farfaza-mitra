@@ -553,7 +553,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-04-c';
+var VERSI_HALAMAN = '2026-12-04-d';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -613,7 +613,7 @@ function blokTopJamaah(){
 }
 function rBeranda(isi){
   var r = DATA, m = r.mitra, html = '';
-  if (r.tipe === 'mitra' && !r.beku) html += blokInfo(3) + blokKatalog();
+  if (r.tipe === 'mitra' && !r.beku) html += blokInfo(3);
   if (r.tipe === 'mitra') {
     html += '<h2>Kartu saya</h2><div class="kartuwrap">' +
       '<div class="kk"><div id="kMitra"></div><div class="btn"><button id="bBalik" onclick="balik()">Lihat sisi belakang</button><button onclick="unduh(\'kMitra\',\'kartu-mitra-' + esc(m.kode) + '.png\')">Unduh kartu mitra</button></div></div>' +
@@ -1539,13 +1539,13 @@ function kartuInfo(x, adm, i){
     (adm ? '<div class="adm"><button onclick="editInfo(' + i + ')">Edit</button><button onclick="toggleInfo(' + i + ')">' + (x.aktif ? 'Sembunyikan' : 'Tampilkan') + '</button></div>' : '') + '</div>';
 }
 function blokInfo(n){
-  var l = DATA.info || []; if (!l.length) return '';
-  return '<h2 style="margin-bottom:8px">Pemberitahuan</h2>' + '<div class="pbg">' + l.slice(0, n).map(function(x){ return kartuInfo(x, false); }).join('') + '</div>' +
+  var l = DATA.info || [], kat = kartuKatalog(); if (!l.length && !kat) return '';
+  return '<h2 style="margin-bottom:8px">Pemberitahuan</h2><div class="pbg">' + kat + l.slice(0, n).map(function(x){ return kartuInfo(x, false); }).join('') + '</div>' +
     (l.length > n ? '<p style="margin:0 0 14px"><button onclick="buka(\'pemberitahuan\')">Lihat semua (' + l.length + ')</button></p>' : '');
 }
 function rInfo(isi){
-  var l = DATA.info || [];
-  isi.innerHTML = '<h2>Pemberitahuan</h2>' + (l.length ? '<div class="pbg">' + l.map(function(x){ return kartuInfo(x, false); }).join('') + '</div>' : '<div class="kotak kecil">Belum ada pemberitahuan saat ini.</div>');
+  var l = DATA.info || [], kat = kartuKatalog();
+  isi.innerHTML = '<h2>Pemberitahuan</h2>' + (l.length || kat ? '<div class="pbg">' + kat + l.map(function(x){ return kartuInfo(x, false); }).join('') + '</div>' : '<div class="kotak kecil">Belum ada pemberitahuan saat ini.</div>');
 }
 function rInfoAdmin(isi){
   var l = DATA.info || [], f = FORM_INFO;
@@ -1599,6 +1599,7 @@ function kartuBerkas(x){
     '<div class="bd">' + (x.ket ? '<div class="rg" style="display:block;-webkit-line-clamp:unset">' + esc(x.ket) + '</div>' : '') + '<div class="kecil">' + esc(x.nama) + (x.diubah ? ' · diperbarui ' + esc(x.diubah.slice(0, 10)) : '') + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="a" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">Lihat</a><a class="a" style="background:#fff;color:#4A0E4E;border:1px solid #4A0E4E" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">Unduh</a></div></div></div>';
 }
+function kartuKatalog(){ return (DATA.berkas || []).filter(function(x){ return x.slot !== 'FAQ'; }).map(kartuBerkas).join(''); }
 function blokKatalog(){
   var l = (DATA.berkas || []).filter(function(x){ return x.slot !== 'FAQ'; }); if (!l.length) return '';
   return '<h2 style="margin-bottom:8px">Katalog</h2><div class="pbg">' + l.map(kartuBerkas).join('') + '</div>';
@@ -1612,11 +1613,11 @@ rBrosur = function(isi){ _rBrosur(isi); var k = blokKatalog(); if (k) isi.insert
 rPembekalan = function(isi){ _rPembekalan(isi); var k = blokFaq(); if (k) isi.insertAdjacentHTML('afterbegin', k); };
 function rDokumenAdmin(isi){
   var l = DATA.berkas || [];
-  isi.innerHTML = '<h2>Dokumen</h2><p class="kecil" style="margin:0 0 8px">Company Profile, Majalah, dan Katalog Harga tampil di Beranda dan menu Brosur mitra. Panduan Menjawab Calon Jamaah tampil di menu Pembekalan. Upload hanya dilakukan di sini. Katalog Harga punya dua versi: mitra Resmi hanya melihat versi Resmi, mitra Referensi hanya versi Referensi. Unggah ulang untuk mengganti file (PDF, PNG, JPG, WEBP, maks ~6 MB).</p><div id="bkMsg" class="kecil" style="margin:4px 0"></div><div class="pbg">' +
+  isi.innerHTML = '<h2>Dokumen</h2><p class="kecil" style="margin:0 0 8px">Company Profile, Majalah, dan Katalog Harga tampil di Pemberitahuan (Beranda dan menu Pemberitahuan) dan di menu Brosur mitra. Panduan Menjawab Calon Jamaah tampil di menu Pembekalan. Upload hanya dilakukan di sini. Katalog Harga punya dua versi: mitra Resmi hanya melihat versi Resmi, mitra Referensi hanya versi Referensi. Unggah ulang untuk mengganti file (PDF, PNG, JPG, WEBP, maks ~6 MB).</p><div id="bkMsg" class="kecil" style="margin:4px 0"></div><div class="pbg">' +
     l.map(function(x){
       return '<div class="pb"><div class="hd"><span class="pbl ' + (x.ada ? 'Closing' : 'Penting') + '">' + (x.ada ? 'Terunggah' : 'Belum ada') + '</span><span class="tgl">Untuk ' + esc(x.untuk) + '</span><div class="jd2">' + esc(x.judul) + '</div></div>' +
         (x.ada ? '<img class="gb" src="' + esc(x.thumb) + '" alt="" loading="lazy" style="cursor:default" onerror="this.style.display=\'none\'">' : '') +
-        '<div class="bd"><div class="kecil">Tampil di mitra: <b>' + (x.slot === 'FAQ' ? 'menu Pembekalan' : 'Beranda dan menu Brosur') + '</b></div>' + (x.ada ? '<div class="kecil">' + esc(x.nama) + ' · ' + esc(x.diubah) + '</div><a href="' + esc(x.lihat) + '" target="_blank" rel="noopener" class="kecil">Buka file</a>' : '') +
+        '<div class="bd"><div class="kecil">Tampil di mitra: <b>' + (x.slot === 'FAQ' ? 'menu Pembekalan' : 'Pemberitahuan dan menu Brosur') + '</b></div>' + (x.ada ? '<div class="kecil">' + esc(x.nama) + ' · ' + esc(x.diubah) + '</div><a href="' + esc(x.lihat) + '" target="_blank" rel="noopener" class="kecil">Buka file</a>' : '') +
         '<label for="bk_k_' + x.slot + '" style="margin:0">Kata-kata untuk mitra (opsional)</label><textarea id="bk_k_' + x.slot + '" rows="3" maxlength="600" placeholder="mis. Pegangan menjawab pertanyaan calon jamaah. Jangan dibagikan ke calon jamaah.">' + esc(x.ket || '') + '</textarea><div><button onclick="simpanKetBerkas(\'' + x.slot + '\')">Simpan kata-kata</button></div>' +
         '<input type="file" id="bk_f_' + x.slot + '" accept="application/pdf,image/png,image/jpeg,image/webp">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="utama" id="bk_b_' + x.slot + '" onclick="unggahBerkas(\'' + x.slot + '\')">' + (x.ada ? 'Ganti file' : 'Unggah') + '</button>' + (x.ada ? '<button onclick="hapusBerkas(\'' + x.slot + '\')">Hapus</button>' : '') + '</div>' +
