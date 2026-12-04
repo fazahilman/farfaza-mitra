@@ -553,7 +553,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'dokumen', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-04-a';
+var VERSI_HALAMAN = '2026-12-04-b';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -1595,7 +1595,7 @@ function toggleInfo(i){
 function rDokumen(isi){
   var l = DATA.berkas || [];
   isi.innerHTML = '<h2>Dokumen</h2>' + (l.length ? '<div class="pbg">' + l.map(function(x){
-    return '<div class="pb"><div class="hd"><span class="pbl Info">' + (x.slot === 'COMPRO' ? 'Profil' : x.slot === 'FAQ' ? 'Panduan' : 'Harga') + '</span><div class="jd2">' + esc(/^KATALOG/.test(x.slot) ? 'Katalog Harga' : x.judul) + '</div></div>' +
+    return '<div class="pb"><div class="hd"><span class="pbl Info">' + (x.slot === 'COMPRO' ? 'Profil' : x.slot === 'FAQ' ? 'Panduan' : x.slot === 'MAJALAH' ? 'Katalog' : 'Harga') + '</span><div class="jd2">' + esc(/^KATALOG/.test(x.slot) ? 'Katalog Harga' : x.judul) + '</div></div>' +
       '<img class="gb" src="' + esc(x.thumb) + '" alt="" loading="lazy" style="cursor:default" onerror="this.style.display=\'none\'">' +
       '<div class="bd"><div class="kecil">' + esc(x.nama) + (x.diubah ? ' · diperbarui ' + esc(x.diubah.slice(0, 10)) : '') + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="a" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">Lihat</a><a class="a" style="background:#fff;color:#4A0E4E;border:1px solid #4A0E4E" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">Unduh</a></div></div></div>';
@@ -1603,7 +1603,7 @@ function rDokumen(isi){
 }
 function rDokumenAdmin(isi){
   var l = DATA.berkas || [];
-  isi.innerHTML = '<h2>Dokumen</h2><p class="kecil" style="margin:0 0 8px">Company Profile dan Panduan Menjawab Calon Jamaah tampil ke semua mitra. Katalog Harga punya dua versi: mitra Resmi hanya melihat versi Resmi, mitra Referensi hanya versi Referensi. Unggah ulang untuk mengganti file (PDF, PNG, JPG, WEBP, maks ~6 MB).</p><div id="bkMsg" class="kecil" style="margin:4px 0"></div><div class="pbg">' +
+  isi.innerHTML = '<h2>Dokumen</h2><p class="kecil" style="margin:0 0 8px">Company Profile, Panduan Menjawab Calon Jamaah, dan Majalah Program tampil ke semua mitra. Katalog Harga punya dua versi: mitra Resmi hanya melihat versi Resmi, mitra Referensi hanya versi Referensi. Unggah ulang untuk mengganti file (PDF, PNG, JPG, WEBP, maks ~6 MB).</p><div id="bkMsg" class="kecil" style="margin:4px 0"></div><div class="pbg">' +
     l.map(function(x){
       return '<div class="pb"><div class="hd"><span class="pbl ' + (x.ada ? 'Closing' : 'Penting') + '">' + (x.ada ? 'Terunggah' : 'Belum ada') + '</span><span class="tgl">Untuk ' + esc(x.untuk) + '</span><div class="jd2">' + esc(x.judul) + '</div></div>' +
         (x.ada ? '<img class="gb" src="' + esc(x.thumb) + '" alt="" loading="lazy" style="cursor:default" onerror="this.style.display=\'none\'">' : '') +
