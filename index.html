@@ -291,21 +291,30 @@
   .chip.on{background:var(--u2);color:#fff}
   .hgblok{border:1px dashed var(--garis);border-radius:10px;padding:8px 10px;margin-top:8px;background:#FDFAFD}
 
-  .pbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:14px;align-items:start}
-  .pb{background:#fff;border:1px solid var(--garis);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-  .pb .hd{background:linear-gradient(135deg,#4A0E4E,#7A2D7E);color:#fff;padding:10px 12px;cursor:pointer}
-  .pb .jd2{font-size:15px;font-family:Georgia,serif;line-height:1.25;margin-top:6px}
-  .pb .tgl{font-size:11px;opacity:.8;margin-left:6px}
-  .pb .gb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eee;cursor:pointer}
-  .pb.buka .gb{aspect-ratio:auto;max-height:520px;object-fit:contain;background:#f4f1f5}
-  .pb .bd{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
-  .pb .rg{font-size:12.5px;line-height:1.45;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .pbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:16px;align-items:start}
+  .pb{background:#fff;border:1px solid #eadff0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(74,14,78,.06);transition:box-shadow .18s,transform .18s}
+  .pb:hover{box-shadow:0 8px 22px rgba(74,14,78,.14);transform:translateY(-2px)}
+  .pb .cv{position:relative;height:118px;cursor:pointer;background:linear-gradient(135deg,#4A0E4E,#8a2f8f);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .pb .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .pb .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,8,44,.45) 0%,rgba(40,8,44,0) 45%)}
+  .pb .cv .pbl{position:absolute;left:10px;top:10px;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .pb .cv svg{width:44px;height:44px;opacity:.9;color:#E8C766;position:relative;z-index:1}
+  .pb .cv.Closing{background:linear-gradient(135deg,#0b5d56,#18a08f)}.pb .cv.Program{background:linear-gradient(135deg,#5b2bb0,#9b6cf0)}.pb .cv.Info{background:linear-gradient(135deg,#1d4ed8,#5b8def)}.pb .cv.Penting{background:linear-gradient(135deg,#a31515,#e45a5a)}
+  .pb.buka .cv{height:auto;max-height:520px;background:#f4f1f5}.pb.buka .cv img{position:static;height:auto;max-height:520px;object-fit:contain}.pb.buka .cv::after{display:none}
+  .pb .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .pb .mt{font-size:11px;color:var(--abu);letter-spacing:.03em}
+  .pb .jd2{font-size:16px;font-family:Georgia,serif;line-height:1.28;color:#3b0a3f;margin:0}
+  .pb .rg{font-size:12.5px;line-height:1.5;color:#4a4350;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .pb.buka .rg{display:block;overflow:visible}
-  .pb .lbh{font-size:12px;color:var(--abu);cursor:pointer}
-  .pb .adm{padding:0 16px 14px;display:flex;gap:8px;flex-wrap:wrap}
-  .pbl{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:#fff;background:#6b7280}
-  .pbl.Closing{background:#0f766e}.pbl.Program{background:#8b5cf6}.pbl.Info{background:#2563eb}.pbl.Penting{background:#dc2626}
-  .pb .a{display:inline-block;padding:7px 12px;border-radius:10px;background:#4A0E4E;color:#fff;text-decoration:none;font-weight:600;font-size:13px;text-align:center}
+  .pb .lbh{font-size:12px;color:#8a2f8f;cursor:pointer;font-weight:600}
+  .pb .aks{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .pb .adm{padding:0 14px 14px;display:flex;gap:8px;flex-wrap:wrap}
+  .pb .tgl{font-size:11px;opacity:.85;margin-left:6px}
+  .pbl{display:inline-block;padding:3px 10px;border-radius:99px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#fff;background:#6b7280}
+  .pbl.Closing{background:#0f766e}.pbl.Program{background:#7c3aed}.pbl.Info{background:#2563eb}.pbl.Penting{background:#dc2626}.pbl.Katalog,.pbl.Profil,.pbl.Panduan{background:#E8C766;color:#3a2a00}
+  .pb .a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#4A0E4E;color:#fff;text-decoration:none;font-weight:600;font-size:12.5px}
+  .pb .a:hover{background:#6a1a70}.pb .a.o{background:#fff;color:#4A0E4E;border:1px solid #cdb6d3}.pb .a.o:hover{background:#f7eef9}
+  .pb .a svg{width:14px;height:14px}
   .kb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--garis);box-shadow:0 2px 10px rgba(74,17,96,.08)}
   .kb-h{background:linear-gradient(150deg,#5A1773 0%,#43105A 50%,#2A0B3D 100%);color:#fff;padding:14px 14px 12px}
   .kb-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
@@ -553,7 +562,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-04-e';
+var VERSI_HALAMAN = '2026-12-04-f';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -1529,13 +1538,14 @@ function isiMateriAwal(){
 }
 // ===== PEMBERITAHUAN =====
 var FORM_INFO = null, GBR_INFO = null;
+var IKON = { doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>', lonceng: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>', unduh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>', lihat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' };
 function kartuInfo(x, adm, i){
-  var ket = adm ? 'Untuk ' + x.untuk + ' · ' + (x.mulai ? tglPendek(x.mulai) : 'langsung') + ' s.d. ' + (x.berakhir ? tglPendek(x.berakhir) : 'tanpa batas') + ' · ' + (x.aktif ? (x.berakhir && x.berakhir < DATA.hariIni ? 'Sudah berakhir' : 'Tayang') : 'Disembunyikan') : (x.mulai ? tglPendek(x.mulai) : '');
-  var tg = 'this.closest(\'.pb\').classList.toggle(\'buka\')', panjang = x.isi && (x.isi.length > 140 || x.isi.split('\n').length > 3);
-  return '<div class="pb"><div class="hd" onclick="' + tg + '"><span class="pbl ' + esc(x.kategori) + '">' + esc(x.kategori) + '</span>' + (ket ? '<span class="tgl">' + esc(ket) + '</span>' : '') + '<div class="jd2">' + esc(x.judul) + '</div></div>' +
-    (x.gambar ? '<img class="gb" src="' + esc(x.gambar) + '" alt="' + esc(x.judul) + '" loading="lazy" onclick="' + tg + '">' : '') +
-    '<div class="bd">' + (x.isi ? '<div class="rg">' + esc(x.isi) + '</div>' : '') + (panjang || x.gambar ? '<div class="lbh" onclick="' + tg + '">Ketuk untuk melihat lengkap / menutup</div>' : '') +
-    (x.link ? '<a class="a" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.teksLink || 'Buka') + '</a>' : '') + '</div>' +
+  var ket = adm ? 'Untuk ' + x.untuk + ' · ' + (x.mulai ? tglPendek(x.mulai) : 'langsung') + ' s.d. ' + (x.berakhir ? tglPendek(x.berakhir) : 'tanpa batas') + ' · ' + (x.aktif ? (x.berakhir && x.berakhir < DATA.hariIni ? 'Sudah berakhir' : 'Tayang') : 'Disembunyikan') : (x.mulai ? tglPanjang(x.mulai) : '');
+  var tg = 'this.closest(\'.pb\').classList.toggle(\'buka\')', panjang = x.isi && (x.isi.length > 110 || x.isi.split('\n').length > 3);
+  return '<div class="pb"><div class="cv ' + esc(x.kategori) + '" onclick="' + tg + '">' + (x.gambar ? '<img src="' + esc(x.gambar) + '" alt="' + esc(x.judul) + '" loading="lazy">' : IKON.lonceng) + '<span class="pbl ' + esc(x.kategori) + '">' + esc(x.kategori) + '</span></div>' +
+    '<div class="bd">' + (ket ? '<div class="mt">' + esc(ket) + '</div>' : '') + '<h4 class="jd2">' + esc(x.judul) + '</h4>' + (x.isi ? '<div class="rg">' + esc(x.isi) + '</div>' : '') +
+    (panjang || x.gambar ? '<div class="lbh" onclick="' + tg + '">Selengkapnya / tutup</div>' : '') +
+    (x.link ? '<div class="aks"><a class="a" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.teksLink || 'Buka') + '</a></div>' : '') + '</div>' +
     (adm ? '<div class="adm"><button onclick="editInfo(' + i + ')">Edit</button><button onclick="toggleInfo(' + i + ')">' + (x.aktif ? 'Sembunyikan' : 'Tampilkan') + '</button></div>' : '') + '</div>';
 }
 function blokInfo(n){
@@ -1594,9 +1604,10 @@ function toggleInfo(i){
 // ===== DOKUMEN (Company Profile + Katalog Harga) =====
 function kartuBerkas(x){
   var lbl = x.slot === 'COMPRO' ? 'Profil' : x.slot === 'FAQ' ? 'Panduan' : 'Katalog', jdl = /^KATALOG/.test(x.slot) ? 'Katalog Harga' : x.judul;
-  return '<div class="pb"><div class="hd"><span class="pbl Info">' + lbl + '</span><div class="jd2">' + esc(jdl) + '</div></div>' +
-    '<div class="bd">' + (x.ket ? '<div class="rg" style="display:block;-webkit-line-clamp:unset">' + esc(x.ket) + '</div>' : '') + '<div class="kecil">' + esc(x.nama) + (x.diubah ? ' · diperbarui ' + esc(x.diubah.slice(0, 10)) : '') + '</div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="a" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">Lihat</a><a class="a" style="background:#fff;color:#4A0E4E;border:1px solid #4A0E4E" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">Unduh</a></div></div></div>';
+  return '<div class="pb"><div class="cv" style="cursor:default;height:84px">' + IKON.doc + '<span class="pbl ' + lbl + '">' + lbl + '</span></div>' +
+    '<div class="bd"><h4 class="jd2">' + esc(jdl) + '</h4>' + (x.ket ? '<div class="rg" style="display:block;-webkit-line-clamp:unset">' + esc(x.ket) + '</div>' : '') +
+    '<div class="mt">' + esc(x.nama) + (x.diubah ? ' · ' + esc(x.diubah.slice(0, 10)) : '') + '</div>' +
+    '<div class="aks"><a class="a" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">' + IKON.lihat + 'Lihat</a><a class="a o" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">' + IKON.unduh + 'Unduh</a></div></div></div>';
 }
 function kartuKatalog(){ return (DATA.berkas || []).filter(function(x){ return x.slot !== 'FAQ'; }).map(kartuBerkas).join(''); }
 function blokKatalog(){
@@ -1614,8 +1625,8 @@ function rDokumenAdmin(isi){
   var l = DATA.berkas || [];
   isi.innerHTML = '<h2>Dokumen</h2><p class="kecil" style="margin:0 0 8px">Company Profile, Majalah, dan Katalog Harga tampil di Pemberitahuan (Beranda dan menu Pemberitahuan) dan di menu Brosur mitra. Panduan Menjawab Calon Jamaah tampil di menu Pembekalan. Upload hanya dilakukan di sini. Katalog Harga punya dua versi: mitra Resmi hanya melihat versi Resmi, mitra Referensi hanya versi Referensi. Unggah ulang untuk mengganti file (PDF, PNG, JPG, WEBP, maks ~6 MB).</p><div id="bkMsg" class="kecil" style="margin:4px 0"></div><div class="pbg">' +
     l.map(function(x){
-      return '<div class="pb"><div class="hd"><span class="pbl ' + (x.ada ? 'Closing' : 'Penting') + '">' + (x.ada ? 'Terunggah' : 'Belum ada') + '</span><span class="tgl">Untuk ' + esc(x.untuk) + '</span><div class="jd2">' + esc(x.judul) + '</div></div>' +
-        (x.ada ? '<img class="gb" src="' + esc(x.thumb) + '" alt="" loading="lazy" style="cursor:default" onerror="this.style.display=\'none\'">' : '') +
+      return '<div class="pb"><div class="cv ' + (x.ada ? 'Closing' : 'Penting') + '" style="cursor:default;height:84px">' + IKON.doc + '<span class="pbl ' + (x.ada ? 'Closing' : 'Penting') + '" style="background:#fff;color:#333">' + (x.ada ? 'Terunggah' : 'Belum ada') + '</span></div>' +
+        '<div class="bd" style="padding-bottom:0"><h4 class="jd2">' + esc(x.judul) + '</h4><div class="mt">Untuk ' + esc(x.untuk) + '</div></div>' +
         '<div class="bd"><div class="kecil">Tampil di mitra: <b>' + (x.slot === 'FAQ' ? 'menu Pembekalan' : 'Pemberitahuan dan menu Brosur') + '</b></div>' + (x.ada ? '<div class="kecil">' + esc(x.nama) + ' · ' + esc(x.diubah) + '</div><a href="' + esc(x.lihat) + '" target="_blank" rel="noopener" class="kecil">Buka file</a>' : '') +
         '<label for="bk_k_' + x.slot + '" style="margin:0">Kata-kata untuk mitra (opsional)</label><textarea id="bk_k_' + x.slot + '" rows="3" maxlength="600" placeholder="mis. Pegangan menjawab pertanyaan calon jamaah. Jangan dibagikan ke calon jamaah.">' + esc(x.ket || '') + '</textarea><div><button onclick="simpanKetBerkas(\'' + x.slot + '\')">Simpan kata-kata</button></div>' +
         '<input type="file" id="bk_f_' + x.slot + '" accept="application/pdf,image/png,image/jpeg,image/webp">' +
