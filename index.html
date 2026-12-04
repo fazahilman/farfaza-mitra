@@ -325,15 +325,15 @@
   .pb.pst:not(.ad) .bd{display:none}.pb.pst.buka .bd,.pb.pst.ad .bd{display:flex}
   .pb.pst.buka .cv{aspect-ratio:auto;max-height:none}.pb.pst.buka .cv .dtl{display:none}.pb.pst.ad .cv .pbl{display:inline-block}
   .pb.kat .cv{height:auto;aspect-ratio:4/5;cursor:default;background:linear-gradient(160deg,#3a0a40,#7a2d7e)}
-  .pb.kat .cv::after{background:linear-gradient(180deg,rgba(20,5,24,.05) 25%,rgba(20,5,24,.93) 100%)}
-  .pb.kat .cv>svg{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;z-index:0}
+  .pb.kat .cv::after{display:none}
+  .pb.kat .cv>img{object-position:top}
+  .pb.kat .cv>svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;z-index:0}
   .pb.kat .cv>img{z-index:1}
-  .pb.kat .cv .pbl{left:12px;top:12px}
-  .pb.kat .ov{position:absolute;left:0;right:0;bottom:0;padding:14px;z-index:2;color:#fff;display:flex;flex-direction:column;gap:6px}
-  .pb.kat .ov .jd2{color:#fff;font-size:19px}.pb.kat .ov .rg{color:rgba(255,255,255,.88);-webkit-line-clamp:3;display:-webkit-box}
-  .pb.kat .ov .mt{color:rgba(255,255,255,.65)}
+  .pb.kat .cv .pbl{left:12px;top:12px;z-index:2}
+  .pb.kat .bd{padding:12px 14px 14px;gap:6px}
+  .pb.kat .bd .jd2{font-size:17px}
+  .pb.kat .bd .rg{-webkit-line-clamp:3;display:-webkit-box}
   .pb .a.g{background:#E8C766;color:#3a2a00}.pb .a.g:hover{background:#f0d27a}
-  .pb.kat .a.o{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}.pb.kat .a.o:hover{background:rgba(255,255,255,.26)}
   .kb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--garis);box-shadow:0 2px 10px rgba(74,17,96,.08)}
   .kb-h{background:linear-gradient(150deg,#5A1773 0%,#43105A 50%,#2A0B3D 100%);color:#fff;padding:14px 14px 12px}
   .kb-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
@@ -581,7 +581,7 @@ function menuTersedia(){
   if (DATA.beku) return ['beranda', 'kemitraan'];
   return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'pemberitahuan', 'profil'];
 }
-var VERSI_HALAMAN = '2026-12-04-g';
+var VERSI_HALAMAN = '2026-12-04-h';
 function tampil(r){
   DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
   r.rows.forEach(function(x){ x.musim = musim(x.urut); });
@@ -1624,9 +1624,9 @@ function toggleInfo(i){
 function kartuBerkas(x){
   var lbl = x.slot === 'COMPRO' ? 'Profil' : x.slot === 'FAQ' ? 'Panduan' : 'Katalog', jdl = /^KATALOG/.test(x.slot) ? 'Katalog Harga' : x.judul,
       aksi = x.slot === 'MAJALAH' ? 'Baca majalah' : x.slot === 'FAQ' ? 'Baca panduan' : 'Lihat';
-  return '<div class="pb kat"><div class="cv">' + IKON.doc + '<img src="' + esc(x.thumb) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="pbl ' + lbl + '">' + lbl + '</span>' +
-    '<div class="ov"><h4 class="jd2">' + esc(jdl) + '</h4>' + (x.ket ? '<div class="rg">' + esc(x.ket) + '</div>' : '') +
-    '<div class="aks"><a class="a g" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">' + esc(aksi) + '</a><a class="a o" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">' + IKON.unduh + 'Unduh</a></div></div></div></div>';
+  return '<div class="pb kat"><div class="cv">' + IKON.doc + '<img src="' + esc(x.thumb) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="pbl ' + lbl + '">' + lbl + '</span></div>' +
+    '<div class="bd"><h4 class="jd2">' + esc(jdl) + '</h4>' + (x.ket ? '<div class="rg">' + esc(x.ket) + '</div>' : '') +
+    '<div class="aks"><a class="a g" href="' + esc(x.lihat) + '" target="_blank" rel="noopener">' + esc(aksi) + '</a><a class="a o" href="' + esc(x.unduh) + '" target="_blank" rel="noopener">' + IKON.unduh + 'Unduh</a></div></div></div>';
 }
 function kartuKatalog(){ return (DATA.berkas || []).filter(function(x){ return x.slot !== 'FAQ'; }).map(kartuBerkas).join(''); }
 function blokKatalog(){
